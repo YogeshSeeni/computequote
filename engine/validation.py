@@ -11,6 +11,7 @@ from engine.search import search_configs
 
 TOLERANCE = 0.25
 
+_LLAMA1 = "https://arxiv.org/abs/2302.13971"
 _LLAMA2 = "https://arxiv.org/abs/2307.09288"
 _LLAMA31 = "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md"
 
@@ -32,6 +33,70 @@ class PublishedRun(BaseModel):
 
 
 PUBLISHED_RUNS: tuple[PublishedRun, ...] = (
+    PublishedRun(
+        slug="llama-1-7b",
+        name="LLaMA 7B",
+        model_slug="llama-2-7b",
+        gpu_slug="a100-sxm-80gb",
+        n_gpus=1024,
+        seq_len=2048,
+        global_batch_tokens=4 * 2**20,
+        total_tokens=1_000_000_000_000,
+        reported_gpu_hours=82_432,
+        source_url=_LLAMA1,
+        notes=(
+            "GPU-hours from Table 15 and tokens and 4M-token batch from Table 2 of the LLaMA "
+            "paper; 2048-token context and cluster size assumed; same model as Llama 2 7B."
+        ),
+    ),
+    PublishedRun(
+        slug="llama-1-13b",
+        name="LLaMA 13B",
+        model_slug="llama-2-13b",
+        gpu_slug="a100-sxm-80gb",
+        n_gpus=1024,
+        seq_len=2048,
+        global_batch_tokens=4 * 2**20,
+        total_tokens=1_000_000_000_000,
+        reported_gpu_hours=135_168,
+        source_url=_LLAMA1,
+        notes=(
+            "GPU-hours from Table 15 and tokens and 4M-token batch from Table 2 of the LLaMA "
+            "paper; 2048-token context and cluster size assumed; same model as Llama 2 13B."
+        ),
+    ),
+    PublishedRun(
+        slug="llama-1-33b",
+        name="LLaMA 33B",
+        model_slug="llama-1-33b",
+        gpu_slug="a100-sxm-80gb",
+        n_gpus=2048,
+        seq_len=2048,
+        global_batch_tokens=4 * 2**20,
+        total_tokens=1_400_000_000_000,
+        reported_gpu_hours=530_432,
+        source_url=_LLAMA1,
+        notes=(
+            "GPU-hours from Table 15 and tokens and 4M-token batch from Table 2 of the LLaMA "
+            "paper; 2048-token context assumed; cluster size assumed."
+        ),
+    ),
+    PublishedRun(
+        slug="llama-1-65b",
+        name="LLaMA 65B",
+        model_slug="llama-1-65b",
+        gpu_slug="a100-sxm-80gb",
+        n_gpus=2048,
+        seq_len=2048,
+        global_batch_tokens=4 * 2**20,
+        total_tokens=1_400_000_000_000,
+        reported_gpu_hours=1_022_362,
+        source_url=_LLAMA1,
+        notes=(
+            "GPU-hours from Table 15 and tokens and 4M-token batch from Table 2 of the LLaMA "
+            "paper; 2048-token context assumed; 2048 A100-80GB stated in section 2.4."
+        ),
+    ),
     PublishedRun(
         slug="llama-2-7b",
         name="Llama 2 7B",

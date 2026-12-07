@@ -1,0 +1,28 @@
+# Fly.io config for the ComputeQuote API. Deploy: fly deploy
+app = "computequote-api"
+primary_region = "sjc"
+
+[env]
+  # Follow the nightly collector commit without a redeploy (see api/prices.py).
+  COMPUTEQUOTE_PRICES_URL = "https://raw.githubusercontent.com/YogeshSeeni/computequote/main/data/prices.json"
+  # Production web origin plus Vercel preview deployments.
+  COMPUTEQUOTE_CORS_ORIGINS = "https://computequote.vercel.app"
+  COMPUTEQUOTE_CORS_ORIGIN_REGEX = "https://computequote-[a-z0-9-]+\\.vercel\\.app"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+    method = "GET"
+    path = "/healthz"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

@@ -166,6 +166,35 @@ export interface PresetsResponse {
   gpus: GPUSpec[];
 }
 
+export interface ValidationRunRow {
+  slug: string;
+  name: string;
+  gpu_name: string;
+  n_gpus: number;
+  seq_len: number;
+  global_batch_tokens: number;
+  total_tokens: number;
+  reported_gpu_hours: number;
+  predicted_gpu_hours: number;
+  /** predicted / reported */
+  ratio: number;
+  within_tolerance: boolean;
+  parallel: ParallelConfig | null;
+  /** fraction in [0, 1] */
+  mfu: number | null;
+  source_url: string;
+  notes: string;
+}
+
+export interface ValidationResponse {
+  engine_version: string;
+  /** fraction, e.g. 0.25 for ±25% */
+  tolerance: number;
+  n_runs: number;
+  n_within_tolerance: number;
+  runs: ValidationRunRow[];
+}
+
 // ---- client ---------------------------------------------------------------
 
 export class ApiError extends Error {
@@ -193,6 +222,12 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export function fetchPresets(signal?: AbortSignal): Promise<PresetsResponse> {
   return request<PresetsResponse>("/v1/presets", { signal });
+}
+
+export function fetchValidation(
+  signal?: AbortSignal,
+): Promise<ValidationResponse> {
+  return request<ValidationResponse>("/v1/validation", { signal });
 }
 
 export function estimateTrain(

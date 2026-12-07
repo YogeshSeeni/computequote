@@ -1,8 +1,9 @@
-"""Curated static GPU rental prices (MODELING.md §5).
+"""Curated GPU rental prices and price-list helpers (MODELING.md §5).
 
-Alpha only: approximate on-demand list prices entered by hand from each
-provider's public pricing page on the observed date. They are a stand-in for
-the nightly collectors and must be re-verified before any real decision.
+The curated table holds approximate on-demand list prices entered by hand from
+each provider's public pricing page on the observed date. It is the fallback
+for providers without a nightly collector (`collectors/`); collected
+observations replace curated ones through `merge_prices`.
 """
 
 from __future__ import annotations
@@ -81,6 +82,15 @@ def prices_for_gpu(
     return sorted(
         (p for p in prices if p.gpu_slug == gpu_slug), key=lambda p: p.price_usd_per_gpu_hour
     )
+
+
+def merge_prices(
+    curated: Sequence[PriceObservation], collected: Sequence[PriceObservation]
+) -> tuple[PriceObservation, ...]:
+    """§5: collected observations replace curated ones for the same (provider, GPU)."""
+    collected_keys = {(o.provider, o.gpu_slug) for o in collected}
+    kept = (o for o in curated if (o.provider, o.gpu_slug) not in collected_keys)
+    return (*collected, *kept)
 
 
 def is_stale(obs: PriceObservation, today: date) -> bool:

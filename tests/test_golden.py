@@ -29,6 +29,12 @@ def test_predicted_gpu_hours_within_tolerance(run: PublishedRun) -> None:
     )
 
 
-def test_at_least_four_runs_within_tolerance() -> None:
+def test_success_metric_at_least_five_runs_within_tolerance() -> None:
+    """Proposal success metric: GPU-hours within ±25% for at least 5 published runs."""
     rows = [validate_run(r) for r in PUBLISHED_RUNS]
-    assert sum(r.within_tolerance for r in rows) >= 4
+    assert sum(r.within_tolerance for r in rows) >= 5
+
+
+def test_every_miss_is_a_documented_known_miss() -> None:
+    misses = {r.slug for r in PUBLISHED_RUNS if not validate_run(r).within_tolerance}
+    assert misses == set(KNOWN_MISSES)

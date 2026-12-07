@@ -5,7 +5,7 @@ from engine.constants import STALE_AFTER_DAYS
 from engine.cost import cost_usd, estimate_cost, gpu_hours_for_run
 from engine.models import PerfEstimate, PriceObservation, TrainJob
 from engine.presets import GPU_PRESETS, MODEL_PRESETS
-from engine.prices import CURATED_PRICES, is_stale, prices_for_gpu
+from engine.prices import CURATED_PRICES, is_stale, merge_prices, prices_for_gpu
 
 TODAY = date(2026, 11, 5)
 
@@ -98,3 +98,19 @@ def test_curated_table_covers_main_gpus() -> None:
     assert all(p.price_usd_per_gpu_hour > 0 for p in CURATED_PRICES)
     h100 = prices_for_gpu("h100-sxm-80gb")
     assert h100 == sorted(h100, key=lambda p: p.price_usd_per_gpu_hour)
+
+
+def test_merge_prices_collected_replaces_curated_per_provider_and_gpu() -> None:
+    live = PriceObservation(
+        provider="RunPod",
+        gpu_slug="h100-sxm-80gb",
+        price_usd_per_gpu_hour=Decimal("4.39"),
+        source_url="https://www.runpod.io/pricing",
+        observed_date=date(2026, 12, 7),
+    )
+    merged = merge_prices(CURATED_PRICES, [live])
+    assert len(merged) == len(CURATED_PRICES)
+    runpod_h100 = [o for o in merged if (o.provider, o.gpu_slug) == ("RunPod", "h100-sxm-80gb")]
+    assert runpod_h100 == [live]
+    assert any((o.provider, o.gpu_slug) == ("RunPod", "a100-sxm-80gb") for o in merged)
+    assert merge_prices(CURATED_PRICES, []) == CURATED_PRICES

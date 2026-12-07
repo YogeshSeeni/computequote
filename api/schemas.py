@@ -13,12 +13,13 @@ from engine.models import (
     CostEstimate,
     GPUSpec,
     ModelSpec,
+    ParallelConfig,
     Precision,
     Recompute,
     ZeroStage,
 )
 
-ENGINE_VERSION = "0.1.0a0"
+ENGINE_VERSION = "0.2.0"
 
 
 class EstimateRequest(BaseModel):
@@ -96,3 +97,31 @@ class PricesResponse(BaseModel):
     today: date
     stale_after_days: int
     observations: list[PriceRow]
+
+
+class ValidationRunRow(BaseModel):
+    """One published run: reported GPU-hours against the engine's prediction (MODELING.md §6)."""
+
+    slug: str
+    name: str
+    gpu_name: str
+    n_gpus: int
+    seq_len: int
+    global_batch_tokens: int
+    total_tokens: int
+    reported_gpu_hours: float
+    predicted_gpu_hours: float
+    ratio: float = Field(description="predicted / reported")
+    within_tolerance: bool
+    parallel: ParallelConfig | None
+    mfu: float | None
+    source_url: str
+    notes: str
+
+
+class ValidationResponse(BaseModel):
+    engine_version: str
+    tolerance: float
+    n_runs: int
+    n_within_tolerance: int
+    runs: list[ValidationRunRow]

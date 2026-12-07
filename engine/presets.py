@@ -5,6 +5,24 @@ from engine.models import GPUSpec, ModelSpec
 GIB = 2**30
 
 MODEL_PRESETS: dict[str, ModelSpec] = {
+    "llama-1-33b": ModelSpec(
+        name="LLaMA 33B",
+        n_layers=60,
+        d_model=6656,
+        n_heads=52,
+        n_kv_heads=52,
+        d_ff=17920,
+        vocab_size=32000,
+    ),
+    "llama-1-65b": ModelSpec(
+        name="LLaMA 65B",
+        n_layers=80,
+        d_model=8192,
+        n_heads=64,
+        n_kv_heads=64,
+        d_ff=22016,
+        vocab_size=32000,
+    ),
     "llama-2-7b": ModelSpec(
         name="Llama 2 7B",
         n_layers=32,

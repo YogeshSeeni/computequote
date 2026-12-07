@@ -1,4 +1,4 @@
-# ComputeQuote Modeling Spec (v0.1, alpha)
+# ComputeQuote Modeling Spec (v0.2)
 
 Source of truth for every equation in `engine/`. Each engine function cites the
 section it implements. Changing an equation means changing this file and a test.
@@ -145,21 +145,43 @@ ranked by ascending `step_time_s`. Ties break toward smaller `pp`, then smaller
   half-up. Computed per price observation for the job's GPU; `min` and `median`
   reported. An observation is `is_stale` if older than `STALE_AFTER_DAYS` (14)
   relative to the supplied `today`.
-- Alpha prices are a curated static table (`engine/prices.py`) of approximate
-  on-demand list prices with source URL and observation date; live collectors
-  replace it later. The engine takes `today` as an argument (no clock I/O).
+- Prices are a list of observations `(provider, gpu_slug, price_usd_per_gpu_hour,
+  billing, source_url, observed_date)`. Nightly collectors (`collectors/`) write
+  `data/prices.json`: RunPod list prices per cloud tier, and for Vast.ai the
+  median per-GPU price over rentable, verified, on-demand offers (at least 3),
+  where per-GPU price is `dph_total / num_gpus`.
+- The curated table (`engine/prices.py`) covers providers without a collector.
+  `merge_prices` drops a curated observation when a collected one exists for the
+  same `(provider, gpu_slug)`. Curated rows keep their original observation date,
+  so they are flagged stale until re-verified.
+- The engine takes the observation list and `today` as arguments (no file,
+  network or clock I/O); the API loads the file and passes it in.
 
 ## §6 Validation against published runs
-`engine/validation.py` holds reported GPU-hours for public runs (Llama 2 7B/13B/
-70B on A100; Llama 3.1 8B/70B/405B on H100) with the assumed cluster size,
-sequence length and global batch. For each run the search picks the best config
-and `gpu_hours` is compared with the reported figure. Target: within ±25%.
-Reported figures include restarts, evaluation and checkpointing, which v0.1
-does not model, so predictions are expected to run low. Result at v0.1 with
-`MATMUL_EFFICIENCY = 0.55`: Llama 2 7B/13B/70B and Llama 3.1 405B within ±25%
-(ratios 0.92, 0.86, 0.96, 1.11); Llama 3.1 8B (0.38) and 70B (0.67) miss because
-the model-card GPU-hours cover every training stage, not just the 15T-token
-pretraining run that is modeled.
+`engine/validation.py` holds reported GPU-hours for 10 public runs with the
+cluster size, sequence length and global batch used for each (stated where the
+source gives them, otherwise assumed and marked so in the run's notes). For each
+run the search picks the best config and `gpu_hours` is compared with the
+reported figure. Target: `|predicted / reported − 1| ≤ 0.25`.
+
+| run | source | reported GPU-h | ratio at v0.2 |
+|---|---|---|---|
+| LLaMA 7B / 13B / 33B / 65B (A100) | LLaMA paper, Tables 2 and 15 | 82,432 / 135,168 / 530,432 / 1,022,362 | 0.97 / 1.11 / 1.02 / 1.04 |
+| Llama 2 7B / 13B / 70B (A100) | Llama 2 paper, Table 2 | 184,320 / 368,640 / 1,720,320 | 0.92 / 0.86 / 0.96 |
+| Llama 3.1 8B / 70B / 405B (H100) | Llama 3.1 model card | 1.46M / 7.0M / 30.84M | 0.38 / 0.67 / 1.11 |
+
+8 of 10 runs are within ±25%. `MATMUL_EFFICIENCY = 0.55` was calibrated on
+2026-11-05 against the Llama 2 and Llama 3.1 runs only; the four LLaMA runs were
+added on 2026-12-07 with no constant changed, so they are an out-of-sample
+check. They are not independent of each other: all four share the A100 and the
+same efficiency constant.
+
+Reported figures include restarts, evaluation and checkpointing, which the
+engine does not model. Llama 3.1 8B (0.38) and 70B (0.67) miss because the
+model-card GPU-hours cover every training stage, not just the 15T-token
+pretraining run that is modeled; they stay in the table as known misses rather
+than being fitted. `GET /v1/validation` and the web validation page serve this
+table live from the engine.
 
 ## §7 Assumptions (engine/constants.py)
 | constant | value | why |

@@ -7,6 +7,7 @@ from time import perf_counter
 
 from fastapi import APIRouter
 
+from api.prices import current_prices
 from api.routes.common import build_job, job_summary, scenario_query
 from api.schemas import ENGINE_VERSION, EstimateRequest, EstimateResponse
 from engine.cost import estimate_cost
@@ -26,7 +27,8 @@ def estimate_train(req: EstimateRequest) -> EstimateResponse:
     best = outcome.feasible[0] if outcome.feasible else None
     cost = None
     if best is not None and best.perf is not None:
-        cost = estimate_cost(job, best.perf, prices_for_gpu(job.gpu.slug), date.today())
+        prices = prices_for_gpu(job.gpu.slug, current_prices())
+        cost = estimate_cost(job, best.perf, prices, date.today())
     return EstimateResponse(
         engine_version=ENGINE_VERSION,
         job=job_summary(job, model_slug),

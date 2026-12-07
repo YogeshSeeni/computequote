@@ -1,6 +1,8 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from api.main import app
+from engine.validation import PUBLISHED_RUNS, TOLERANCE
 
 client = TestClient(app)
 
@@ -81,3 +83,17 @@ def test_configs_search() -> None:
     body = r.json()
     assert 0 < len(body["feasible"]) <= 3
     assert all(c["reason"] for c in body["infeasible"])
+
+
+def test_validation_lists_every_published_run() -> None:
+    body = client.get("/v1/validation").json()
+    assert body["n_runs"] == len(PUBLISHED_RUNS) == len(body["runs"])
+    assert body["tolerance"] == TOLERANCE
+    assert body["n_within_tolerance"] == sum(r["within_tolerance"] for r in body["runs"])
+    for row in body["runs"]:
+        assert row["within_tolerance"] == (abs(row["ratio"] - 1) <= TOLERANCE)
+        predicted = row["ratio"] * row["reported_gpu_hours"]
+        assert row["predicted_gpu_hours"] == pytest.approx(predicted)
+        assert row["source_url"].startswith("https://")
+        par = row["parallel"]
+        assert par["tp"] * par["pp"] * par["dp"] == row["n_gpus"]
