@@ -194,3 +194,57 @@ table live from the engine.
 | `TP_OVERLAP_FRACTION` | 0.0 | TP collectives sit on the critical path |
 | `MICRO_BATCH_CANDIDATES` | 1…32 | powers of two |
 | `STALE_AFTER_DAYS` | 14 | price freshness flag |
+| `KV_CACHE_BYTES_PER_ELEMENT` | 2 | KV cache kept in bf16 (§8.1) |
+| `INFERENCE_MAX_BATCH_SEQS` | 256 | cap on the automatic serving batch (§8.1) |
+
+## §8 Inference (serving)
+Symbols: `p` prompt tokens and `o` output tokens per request, `c = p + o` full
+context, `b` sequences served at once by one replica, `tp` GPUs per replica,
+`w` weight bytes per parameter (2 for bf16, 1 for fp8).
+
+**Status: not validated.** §6 checks training only. §8 reuses
+`MATMUL_EFFICIENCY`, which was calibrated on training steps, and assumes a
+batch-synchronous server: all `b` sequences prefill together and then decode
+together. Real servers use continuous batching, so time to first token here is
+pessimistic at large `b`, and tokens per second is a roofline upper bound.
+
+### §8.1 Memory (bytes per GPU)
+- Weights: `ceil(N · w / tp)`.
+- KV cache per sequence: `2 · L · d_kv · c · 2` bytes (K and V, bf16, sized for
+  the full context); per GPU `ceil(b · kv_per_seq / tp)`.
+- Overhead: `FRAMEWORK_OVERHEAD_BYTES`.
+- `max_batch_seqs = floor((capacity − overhead − weights) · tp / kv_per_seq)`,
+  0 if the weights alone do not fit. With `batch_seqs = auto`,
+  `b = max(1, min(max_batch_seqs, INFERENCE_MAX_BATCH_SEQS))`.
+
+### §8.2 One forward pass
+A pass computes `n` new tokens per sequence against `c'` tokens of context.
+- `forward_flops_per_token = 2·N + 4·L·c'·d` (the forward third of §3.1).
+- `t_compute = b · n · forward_flops_per_token / tp / (peak_flops_per_s · MATMUL_EFFICIENCY)`.
+- HBM floor: every weight and the batch's KV cache are read once:
+  `t_hbm = (N·w + b · 2·L·d_kv·c'·2) / tp / hbm_bandwidth_bytes_per_s`.
+- Tensor parallel: 2 collectives per layer, each `2·(tp−1)/tp · b·n·d·2` bytes:
+  `t_tp = 2 · L · 2·(tp−1)/tp · b·n·d·2 / nvlink_bw`; 0 when `tp = 1`.
+- `t_pass = max(t_compute, t_hbm) + t_tp`.
+- Prefill: `n = p`, `c' = p`. Decode step: `n = 1`, `c' = p + o/2` (mean context
+  over the generation). `decode_bound` names the larger of `t_compute`, `t_hbm`.
+
+### §8.3 Replica size
+Candidates: `tp | gpus_per_node`, `tp | h_kv`, `tp ≤ n_gpus`. Each is evaluated;
+feasible ones are ranked by GPU-hours per million output tokens.
+`n_replicas = floor(n_gpus / tp)`.
+
+### §8.4 Latency and throughput
+- `request_time_s = t_prefill + o · t_decode`.
+- `time_to_first_token_s = t_prefill + t_decode`.
+- `output_tokens_per_s_per_seq = 1 / t_decode`.
+- `output_tokens_per_s_per_replica = b · o / request_time_s`.
+- `output_tokens_per_s_total = per_replica · n_replicas · utilization`.
+- `gpu_hours_per_million_output_tokens = tp / per_replica / utilization · 10⁶ / 3600`,
+  where `utilization ∈ (0, 1]` is the fraction of time replicas are busy.
+
+### §8.5 Cost
+`usd_per_million_output_tokens = gpu_hours_per_million_output_tokens · price`,
+charging the whole request to its output tokens;
+`usd_per_million_total_tokens` multiplies that by `o / (p + o)`. Both are
+quantized half-up to $0.0001. Computed per price observation as in §5.

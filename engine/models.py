@@ -256,3 +256,97 @@ class CostEstimate(BaseModel):
     by_provider: list[ProviderCost]
     min_cost_usd: Decimal | None
     median_cost_usd: Decimal | None
+
+
+class InferJob(BaseModel):
+    """What the user wants to serve and on what (MODELING.md §8)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    model: ModelSpec
+    gpu: GPUSpec
+    n_gpus: int = Field(gt=0)
+    prompt_tokens: int = Field(gt=0)
+    output_tokens: int = Field(gt=0)
+    precision: Precision = Precision.BF16
+    batch_seqs: int | Literal["auto"] = "auto"
+    utilization: float = Field(default=1.0, gt=0, le=1)
+
+    @model_validator(mode="after")
+    def _check(self) -> InferJob:
+        if self.precision is Precision.FP8 and self.gpu.peak_flops_per_s_fp8 is None:
+            raise ValueError(f"{self.gpu.name} does not support fp8 inference")
+        if isinstance(self.batch_seqs, int) and self.batch_seqs < 1:
+            raise ValueError("batch_seqs must be at least 1")
+        return self
+
+    @property
+    def context_tokens(self) -> int:
+        return self.prompt_tokens + self.output_tokens
+
+
+class InferMemory(BaseModel):
+    """Per-GPU serving memory, in bytes (MODELING.md §8.1)."""
+
+    weights_bytes: int
+    kv_cache_bytes: int
+    overhead_bytes: int
+    capacity_bytes: int
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def total_bytes(self) -> int:
+        return self.weights_bytes + self.kv_cache_bytes + self.overhead_bytes
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def fits(self) -> bool:
+        return self.total_bytes <= self.capacity_bytes
+
+
+class InferEstimate(BaseModel):
+    """One serving replica of `tp` GPUs running `batch_seqs` sequences (MODELING.md §8)."""
+
+    tp: int
+    n_replicas: int
+    batch_seqs: int
+    max_batch_seqs: int
+    memory: InferMemory
+    prefill_time_s: float
+    decode_step_time_s: float
+    decode_compute_time_s: float
+    decode_hbm_time_s: float
+    decode_tp_comm_time_s: float
+    decode_bound: Literal["compute", "memory-bandwidth"]
+    time_to_first_token_s: float
+    request_time_s: float
+    output_tokens_per_s_per_seq: float
+    output_tokens_per_s_per_replica: float
+    output_tokens_per_s_total: float
+    gpu_hours_per_million_output_tokens: float
+    reason: str | None = None
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def feasible(self) -> bool:
+        return self.reason is None and self.memory.fits
+
+
+class InferProviderCost(BaseModel):
+    provider: str
+    billing: str
+    price_usd_per_gpu_hour: Decimal
+    usd_per_million_output_tokens: Decimal
+    usd_per_million_total_tokens: Decimal
+    observed_date: date
+    is_stale: bool
+    source_url: str
+
+
+class InferCostEstimate(BaseModel):
+    """Serving cost per million tokens for one replica config (MODELING.md §8.5)."""
+
+    gpu_hours_per_million_output_tokens: float
+    by_provider: list[InferProviderCost]
+    min_usd_per_million_output_tokens: Decimal | None
+    median_usd_per_million_output_tokens: Decimal | None

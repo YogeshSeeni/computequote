@@ -11,7 +11,7 @@ BYTES_PER_PARAM_OPTIMIZER = 12
 # §2.4 fixed per-GPU overhead: CUDA context, NCCL buffers, allocator fragmentation
 FRAMEWORK_OVERHEAD_BYTES = 4 * 2**30
 
-# §2.3 activation bytes per token per layer = (A·d_model + B·d_ff) · act_bytes/2 / tp
+# §2.2 activation bytes per token per layer = (A·d_model + B·d_ff) · act_bytes/2 / tp
 ACTIVATION_COEFFS = {
     "none": (18, 8),
     "selective": (8, 8),
@@ -32,3 +32,8 @@ MICRO_BATCH_CANDIDATES = (1, 2, 4, 8, 16, 32)
 
 # §5 a price observation older than this is flagged stale
 STALE_AFTER_DAYS = 14
+
+# §8 inference: KV cache entries stay bf16 regardless of weight precision
+KV_CACHE_BYTES_PER_ELEMENT = 2
+# §8.1 cap on concurrent sequences per replica when the batch is chosen automatically
+INFERENCE_MAX_BATCH_SEQS = 256
