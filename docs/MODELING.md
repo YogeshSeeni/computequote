@@ -48,7 +48,10 @@ whole KV heads); `pp ≤ L` (stages may be uneven: the largest stage holds
 ### §2.1 Parameters, gradients, optimizer
 Bytes per parameter: weights 2 (bf16; fp8 training still keeps a bf16 copy),
 grads 2, optimizer 12 (fp32 master + Adam m + v). `params_per_gpu = N / (tp·pp)`
-(stages assumed balanced; embeddings not separately placed in v0.1).
+(a known approximation: parameters are split evenly over stages and the
+embeddings are not placed on a particular stage, while activations in §2.3 use
+the largest stage's `ceil(L / pp)` layers, so parameter memory on the largest
+stage is slightly understated when `pp` does not divide `L`).
 
 ZeRO shards over `dp`:
 | stage | weights        | grads          | optimizer       |
@@ -197,6 +200,7 @@ table live from the engine.
 | `TP_OVERLAP_FRACTION` | 0.0 | TP collectives sit on the critical path |
 | `MICRO_BATCH_CANDIDATES` | 1…32 | powers of two |
 | `STALE_AFTER_DAYS` | 14 | price freshness flag |
+| `SENSITIVITY_*` | ×0.5 and ×2; ±20%; 0.45 and 0.65 | lever sizes for §10 |
 | `KV_CACHE_BYTES_PER_ELEMENT` | 2 | KV cache kept in bf16 (§8.1) |
 | `INFERENCE_MAX_BATCH_SEQS` | 256 | cap on the automatic serving batch (§8.1) |
 
@@ -279,3 +283,22 @@ included), `d_ff_expert` (hidden width of one expert) and `n_dense_layers`
 imbalance across experts, and the lower GEMM efficiency of many small expert
 matrices. The search still partitions with `tp`, `pp` and `dp` only, so MoE
 predictions are expected to run low (DeepSeek-V3: 0.57, §6).
+
+## §10 Sensitivity analysis
+For a feasible training scenario the search is re-run with one input moved and
+everything else held fixed. Each case reports `gpu_hours`, `wall_clock_s`,
+`cost_delta_fraction = gpu_hours / base_gpu_hours − 1` (the change in dollars at
+a fixed price per GPU-hour) and `wall_clock_delta_fraction`.
+
+| lever | cases |
+|---|---|
+| `gpus` | `n_gpus × 0.5` and `× 2` |
+| `batch` | `global_batch_tokens × 0.5` and `× 2` |
+| `precision` | the other of bf16 / fp8 |
+| `efficiency` | `MATMUL_EFFICIENCY` = 0.45 and 0.65 (calibrated value 0.55) |
+| `price` | price per GPU-hour −20% and +20%: `cost_delta_fraction` is the delta itself and time is unchanged |
+
+A case whose job is invalid (for example a batch that is no longer a multiple
+of `seq_len`, or fp8 on a GPU without it) or has no feasible config carries a
+`reason` and no numbers. The efficiency lever shows how much of the estimate
+rests on the one calibrated constant.

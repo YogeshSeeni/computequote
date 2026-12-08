@@ -37,3 +37,8 @@ STALE_AFTER_DAYS = 14
 KV_CACHE_BYTES_PER_ELEMENT = 2
 # §8.1 cap on concurrent sequences per replica when the batch is chosen automatically
 INFERENCE_MAX_BATCH_SEQS = 256
+
+# §10 sensitivity analysis: each lever is moved by these amounts around the scenario
+SENSITIVITY_SCALE_FACTORS = (0.5, 2.0)  # GPU count and global batch
+SENSITIVITY_PRICE_DELTAS = (-0.2, 0.2)  # fraction of the price per GPU-hour
+SENSITIVITY_EFFICIENCY_VALUES = (0.45, 0.65)  # MATMUL_EFFICIENCY, around the calibrated 0.55

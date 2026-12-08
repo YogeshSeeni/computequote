@@ -48,6 +48,13 @@ def test_estimate_train_happy_path() -> None:
     assert "batch_m=8.388608" in body["scenario_query"]  # exact, so reload keeps divisibility
     assert body["search_time_ms"] < 1000
     assert len(body["alternatives"]) <= 4
+    assert {c["lever"] for c in body["sensitivity"]} == {
+        "gpus",
+        "batch",
+        "precision",
+        "efficiency",
+        "price",
+    }
 
 
 def test_estimate_train_custom_model_spec() -> None:

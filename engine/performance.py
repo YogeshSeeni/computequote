@@ -54,14 +54,15 @@ def _work_time_s(
     params_per_gpu: float,
     flops_per_gpu: float,
     activation_bytes_total: float,
+    matmul_efficiency: float,
 ) -> float:
     """§3.2: roofline `t_work = max(t_compute, t_hbm)`.
 
-    `t_compute` is FLOPs at `MATMUL_EFFICIENCY` of peak; the HBM floor reads the
+    `t_compute` is FLOPs at `matmul_efficiency` of peak; the HBM floor reads the
     weights three times (fwd, bwd, optimizer) and writes + reads every activation once.
     """
     peak = job.gpu.peak_flops_per_s(job.precision)
-    t_compute = flops_per_gpu / (peak * MATMUL_EFFICIENCY)
+    t_compute = flops_per_gpu / (peak * matmul_efficiency)
     bytes_moved = 3 * params_per_gpu * BYTES_PER_WEIGHT + 2 * activation_bytes_total
     t_hbm = bytes_moved / job.gpu.hbm_bandwidth_bytes_per_s
     return max(t_compute, t_hbm)
@@ -136,6 +137,7 @@ def estimate_perf(
     zero_stage: ZeroStage,
     recompute: Recompute,
     memory: MemoryBreakdown,
+    matmul_efficiency: float = MATMUL_EFFICIENCY,
 ) -> PerfEstimate:
     """§3.1–§3.6: one training step for this config.
 
@@ -159,7 +161,9 @@ def estimate_perf(
 
     # §3.2
     activation_bytes_total = memory.activation_bytes / min(parallel.pp, m) * m
-    t_work = _work_time_s(job, params_per_gpu, flops_per_gpu, activation_bytes_total)
+    t_work = _work_time_s(
+        job, params_per_gpu, flops_per_gpu, activation_bytes_total, matmul_efficiency
+    )
 
     # §3.3–§3.5
     t_tp = _tp_comm_time_s(job, parallel, layers_per_gpu, m, act_bytes)

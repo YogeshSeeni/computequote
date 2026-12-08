@@ -18,6 +18,7 @@ from engine.models import (
     ParallelConfig,
     Precision,
     Recompute,
+    SensitivityCase,
     ZeroStage,
 )
 
@@ -63,6 +64,9 @@ class EstimateResponse(BaseModel):
     n_feasible: int
     n_infeasible: int
     infeasible_examples: list[ConfigResult]
+    sensitivity: list[SensitivityCase] = Field(
+        default_factory=list, description="One input moved at a time (MODELING.md §10)"
+    )
     scenario_query: str = Field(description="Query string that reproduces this scenario in the UI")
     search_time_ms: float
 

@@ -120,6 +120,17 @@ export interface CostEstimate {
   median_cost_usd: DecimalString | null;
 }
 
+export interface SensitivityCase {
+  lever: "gpus" | "batch" | "precision" | "efficiency" | "price";
+  label: string;
+  gpu_hours: number | null;
+  wall_clock_s: number | null;
+  /** change in dollars at a fixed $/GPU-hour, as a fraction of the scenario's cost */
+  cost_delta_fraction: number | null;
+  wall_clock_delta_fraction: number | null;
+  reason: string | null;
+}
+
 // ---- api/schemas.py -------------------------------------------------------
 
 export interface EstimateRequest {
@@ -158,6 +169,8 @@ export interface EstimateResponse {
   n_feasible: number;
   n_infeasible: number;
   infeasible_examples: ConfigResult[];
+  /** One input moved at a time (MODELING.md §10); empty when nothing is feasible. */
+  sensitivity: SensitivityCase[];
   /** Query string that reproduces this scenario in the UI (API's own format). */
   scenario_query: string;
   search_time_ms: number;

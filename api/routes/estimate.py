@@ -13,6 +13,7 @@ from api.schemas import ENGINE_VERSION, EstimateRequest, EstimateResponse
 from engine.cost import estimate_cost
 from engine.prices import prices_for_gpu
 from engine.search import search_configs
+from engine.sensitivity import sensitivity
 
 router = APIRouter(tags=["estimate"])
 
@@ -38,6 +39,7 @@ def estimate_train(req: EstimateRequest) -> EstimateResponse:
         n_feasible=len(outcome.feasible),
         n_infeasible=len(outcome.infeasible),
         infeasible_examples=outcome.infeasible[:3],
+        sensitivity=sensitivity(job) if best is not None else [],
         scenario_query=scenario_query(req, model_slug),
         search_time_ms=search_time_ms,
     )

@@ -398,3 +398,16 @@ class InferCostEstimate(BaseModel):
     by_provider: list[InferProviderCost]
     min_usd_per_million_output_tokens: Decimal | None
     median_usd_per_million_output_tokens: Decimal | None
+
+
+class SensitivityCase(BaseModel):
+    """One input moved while the rest of the scenario is held fixed (MODELING.md §10)."""
+
+    lever: Literal["gpus", "batch", "precision", "efficiency", "price"]
+    label: str
+    gpu_hours: float | None
+    wall_clock_s: float | None
+    cost_delta_fraction: float | None
+    """Change in dollars at a fixed price per GPU-hour, relative to the scenario."""
+    wall_clock_delta_fraction: float | None
+    reason: str | None = None
