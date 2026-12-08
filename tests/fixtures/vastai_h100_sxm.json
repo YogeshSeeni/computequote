@@ -1,0 +1,124 @@
+{
+ "offers": [
+  {
+   "gpu_name": "H100 SXM",
+   "num_gpus": 1,
+   "gpu_ram": 81559,
+   "dph_total": 2.1622222222222223,
+   "verification": "verified",
+   "rentable": true
+  },
+  {
+   "gpu_name": "H100 SXM",
+   "num_gpus": 1,
+   "gpu_ram": 81559,
+   "dph_total": 1.7355555555555555,
+   "verification": "verified",
+   "rentable": true
+  },
+  {
+   "gpu_name": "H100 SXM",
+   "num_gpus": 2,
+   "gpu_ram": 81559,
+   "dph_total": 8.194222222222221,
+   "verification": "verified",
+   "rentable": true
+  },
+  {
+   "gpu_name": "H100 SXM",
+   "num_gpus": 1,
+   "gpu_ram": 81559,
+   "dph_total": 4.100888888888888,
+   "verification": "verified",
+   "rentable": true
+  },
+  {
+   "gpu_name": "H100 SXM",
+   "num_gpus": 1,
+   "gpu_ram": 81559,
+   "dph_total": 3.6740444444444442,
+   "verification": "verified",
+   "rentable": true
+  },
+  {
+   "gpu_name": "H100 SXM",
+   "num_gpus": 1,
+   "gpu_ram": 81559,
+   "dph_total": 4.573777777777778,
+   "verification": "verified",
+   "rentable": true
+  },
+  {
+   "gpu_name": "H100 SXM",
+   "num_gpus": 1,
+   "gpu_ram": 81559,
+   "dph_total": 3.334814814814815,
+   "verification": "unverified",
+   "rentable": true
+  },
+  {
+   "gpu_name": "H100 SXM",
+   "num_gpus": 2,
+   "gpu_ram": 81559,
+   "dph_total": 6.668148148148148,
+   "verification": "unverified",
+   "rentable": true
+  },
+  {
+   "gpu_name": "H100 SXM",
+   "num_gpus": 4,
+   "gpu_ram": 81559,
+   "dph_total": 13.335555555555556,
+   "verification": "verified",
+   "rentable": true
+  },
+  {
+   "gpu_name": "H100 SXM",
+   "num_gpus": 8,
+   "gpu_ram": 81559,
+   "dph_total": 26.668148148148145,
+   "verification": "unverified",
+   "rentable": true
+  },
+  {
+   "gpu_name": "H100 SXM",
+   "num_gpus": 4,
+   "gpu_ram": 81559,
+   "dph_total": 13.334814814814816,
+   "verification": "unverified",
+   "rentable": true
+  },
+  {
+   "gpu_name": "H100 SXM",
+   "num_gpus": 1,
+   "gpu_ram": 81559,
+   "dph_total": 3.405333333333333,
+   "verification": "unverified",
+   "rentable": true
+  },
+  {
+   "gpu_name": "H100 SXM",
+   "num_gpus": 2,
+   "gpu_ram": 81559,
+   "dph_total": 6.8053333333333335,
+   "verification": "unverified",
+   "rentable": true
+  },
+  {
+   "gpu_name": "H100 SXM",
+   "num_gpus": 4,
+   "gpu_ram": 81559,
+   "dph_total": 13.605333333333332,
+   "verification": "unverified",
+   "rentable": true
+  },
+  {
+   "gpu_name": "H100 SXM",
+   "num_gpus": 8,
+   "gpu_ram": 81559,
+   "dph_total": 27.20533333333333,
+   "verification": "unverified",
+   "rentable": true
+  }
+ ]
+}

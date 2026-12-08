@@ -5,13 +5,15 @@ from __future__ import annotations
 from pydantic import BaseModel, ConfigDict
 
 from engine.cost import gpu_hours_for_run
-from engine.models import ConfigResult, TrainJob
+from engine.models import ConfigResult, Precision, TrainJob
 from engine.presets import GPU_PRESETS, MODEL_PRESETS
 from engine.search import search_configs
 
 TOLERANCE = 0.25
 
+_LLAMA1 = "https://arxiv.org/abs/2302.13971"
 _LLAMA2 = "https://arxiv.org/abs/2307.09288"
+_DEEPSEEK_V3 = "https://arxiv.org/abs/2412.19437"
 _LLAMA31 = "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md"
 
 
@@ -29,9 +31,74 @@ class PublishedRun(BaseModel):
     reported_gpu_hours: float
     source_url: str
     notes: str
+    precision: Precision = Precision.BF16
 
 
 PUBLISHED_RUNS: tuple[PublishedRun, ...] = (
+    PublishedRun(
+        slug="llama-1-7b",
+        name="LLaMA 7B",
+        model_slug="llama-2-7b",
+        gpu_slug="a100-sxm-80gb",
+        n_gpus=1024,
+        seq_len=2048,
+        global_batch_tokens=4 * 2**20,
+        total_tokens=1_000_000_000_000,
+        reported_gpu_hours=82_432,
+        source_url=_LLAMA1,
+        notes=(
+            "GPU-hours from Table 15 and tokens and 4M-token batch from Table 2 of the LLaMA "
+            "paper; 2048-token context and cluster size assumed; same model as Llama 2 7B."
+        ),
+    ),
+    PublishedRun(
+        slug="llama-1-13b",
+        name="LLaMA 13B",
+        model_slug="llama-2-13b",
+        gpu_slug="a100-sxm-80gb",
+        n_gpus=1024,
+        seq_len=2048,
+        global_batch_tokens=4 * 2**20,
+        total_tokens=1_000_000_000_000,
+        reported_gpu_hours=135_168,
+        source_url=_LLAMA1,
+        notes=(
+            "GPU-hours from Table 15 and tokens and 4M-token batch from Table 2 of the LLaMA "
+            "paper; 2048-token context and cluster size assumed; same model as Llama 2 13B."
+        ),
+    ),
+    PublishedRun(
+        slug="llama-1-33b",
+        name="LLaMA 33B",
+        model_slug="llama-1-33b",
+        gpu_slug="a100-sxm-80gb",
+        n_gpus=2048,
+        seq_len=2048,
+        global_batch_tokens=4 * 2**20,
+        total_tokens=1_400_000_000_000,
+        reported_gpu_hours=530_432,
+        source_url=_LLAMA1,
+        notes=(
+            "GPU-hours from Table 15 and tokens and 4M-token batch from Table 2 of the LLaMA "
+            "paper; 2048-token context assumed; cluster size assumed."
+        ),
+    ),
+    PublishedRun(
+        slug="llama-1-65b",
+        name="LLaMA 65B",
+        model_slug="llama-1-65b",
+        gpu_slug="a100-sxm-80gb",
+        n_gpus=2048,
+        seq_len=2048,
+        global_batch_tokens=4 * 2**20,
+        total_tokens=1_400_000_000_000,
+        reported_gpu_hours=1_022_362,
+        source_url=_LLAMA1,
+        notes=(
+            "GPU-hours from Table 15 and tokens and 4M-token batch from Table 2 of the LLaMA "
+            "paper; 2048-token context assumed; 2048 A100-80GB stated in section 2.4."
+        ),
+    ),
     PublishedRun(
         slug="llama-2-7b",
         name="Llama 2 7B",
@@ -110,6 +177,23 @@ PUBLISHED_RUNS: tuple[PublishedRun, ...] = (
         source_url=_LLAMA31,
         notes="16K H100s per the Llama 3 paper; 16M-token batch is the final pretraining stage.",
     ),
+    PublishedRun(
+        slug="deepseek-v3",
+        name="DeepSeek-V3",
+        model_slug="deepseek-v3",
+        gpu_slug="h800-sxm-80gb",
+        n_gpus=2048,
+        seq_len=4096,
+        global_batch_tokens=15360 * 4096,
+        total_tokens=14_800_000_000_000,
+        reported_gpu_hours=2_664_000,
+        source_url=_DEEPSEEK_V3,
+        notes=(
+            "Pre-training GPU-hours from Table 1 and the 2048-H800 cluster from section 3.1 of "
+            "the DeepSeek-V3 report; FP8 training; final batch of 15360 sequences of 4K tokens."
+        ),
+        precision=Precision.FP8,
+    ),
 )
 
 
@@ -130,6 +214,7 @@ def job_for_run(run: PublishedRun) -> TrainJob:
         seq_len=run.seq_len,
         global_batch_tokens=run.global_batch_tokens,
         total_tokens=run.total_tokens,
+        precision=run.precision,
     )
 
 

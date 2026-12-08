@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { API_BASE } from "@/lib/api";
 import "./globals.css";
@@ -18,7 +19,7 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "ComputeQuote",
   description:
-    "Predicts memory feasibility, parallelism, step time and dollar cost for an AI training run.",
+    "Predicts memory feasibility, parallelism, throughput and dollar cost for AI training and inference.",
 };
 
 export default function RootLayout({
@@ -33,15 +34,23 @@ export default function RootLayout({
       >
         <header className="border-b border-line bg-surface">
           <div className="mx-auto flex max-w-[1100px] flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-4">
-            <span className="text-lg font-semibold tracking-tight">
+            <Link href="/" className="text-lg font-semibold tracking-tight">
               ComputeQuote
-            </span>
-            <span className="rounded border border-line px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-ink-2">
-              alpha
-            </span>
+            </Link>
+            <nav className="flex gap-3 text-sm text-ink-2">
+              <Link className="hover:text-ink" href="/">
+                Training
+              </Link>
+              <Link className="hover:text-ink" href="/inference">
+                Inference
+              </Link>
+              <Link className="hover:text-ink" href="/validation">
+                Validation
+              </Link>
+            </nav>
             <p className="basis-full text-sm text-ink-2 sm:basis-auto">
-              Memory feasibility, parallelism, step time and dollars for a
-              training run.
+              Memory feasibility, throughput and dollars for training and
+              serving.
             </p>
           </div>
         </header>

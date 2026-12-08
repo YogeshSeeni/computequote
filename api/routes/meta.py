@@ -6,10 +6,11 @@ from datetime import date
 
 from fastapi import APIRouter, Query
 
+from api.prices import current_prices
 from api.schemas import ModelPreset, PresetsResponse, PriceRow, PricesResponse
 from engine.constants import STALE_AFTER_DAYS
 from engine.presets import GPU_PRESETS, MODEL_PRESETS
-from engine.prices import CURATED_PRICES, is_stale, prices_for_gpu
+from engine.prices import is_stale, prices_for_gpu
 
 router = APIRouter(tags=["meta"])
 
@@ -30,7 +31,8 @@ def presets() -> PresetsResponse:
 @router.get("/v1/prices", response_model=PricesResponse)
 def prices(gpu: str | None = Query(default=None, description="GPU preset slug")) -> PricesResponse:
     today = date.today()
-    rows = prices_for_gpu(gpu) if gpu else list(CURATED_PRICES)
+    all_prices = current_prices()
+    rows = prices_for_gpu(gpu, all_prices) if gpu else list(all_prices)
     return PricesResponse(
         today=today,
         stale_after_days=STALE_AFTER_DAYS,

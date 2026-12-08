@@ -1,8 +1,11 @@
-"""Capture screenshots for docs/alpha-release.md.
+"""Capture screenshots for docs/alpha-release.md and docs/final-report.md.
 
 Usage: uv run python scripts/screenshots.py [--targets calculator,api,issues,board] [--board URL]
 calculator needs the web app on :3000 and the API on :8000; api needs the API; issues and board
 are public GitHub pages.
+
+Final report: uv run python scripts/screenshots.py --targets final --web https://computequote.vercel.app
+writes final-*.png without touching the alpha screenshots.
 """
 
 from __future__ import annotations
@@ -30,6 +33,50 @@ def shot(page: Page, name: str, full_page: bool) -> None:
     print(f"wrote {name}.png")
 
 
+INFER_SCENARIO = (
+    "/inference?model=llama-3-70b&gpu=h100-sxm-80gb&n_gpus=8&prompt_tokens=2000"
+    "&output_tokens=500&precision=bf16&batch_seqs=&utilization_pct=60"
+)
+FINAL_HERO_CLIP: FloatRect = {"x": 150, "y": 0, "width": 1140, "height": 740}
+
+
+def final_shots(page: Page, web: str) -> None:
+    """Training (hero and sensitivity panel), inference and validation pages."""
+    hide_dev_overlay = "nextjs-portal{display:none!important}"
+    page.emulate_media(color_scheme="light")
+
+    page.goto(web + "/" + SCENARIO)
+    page.wait_for_function("document.body.innerText.includes('GPU-hours')", timeout=60_000)
+    page.wait_for_timeout(800)
+    page.add_style_tag(content=hide_dev_overlay)
+    page.screenshot(path=str(OUT / "final-training.png"), clip=FINAL_HERO_CLIP)
+    print("wrote final-training.png")
+    for name, heading in (
+        ("final-prices", "Cost by provider"),
+        ("final-sensitivity", "What moves"),
+    ):
+        section = page.locator("section", has=page.get_by_role("heading", name=heading))
+        section.first.screenshot(path=str(OUT / f"{name}.png"))
+        print(f"wrote {name}.png")
+
+    page.goto(web + INFER_SCENARIO)
+    # Tile labels are uppercased by CSS, so compare case-insensitively.
+    page.wait_for_function(
+        "document.body.innerText.toLowerCase().includes('time to first token')", timeout=60_000
+    )
+    page.wait_for_timeout(800)
+    page.add_style_tag(content=hide_dev_overlay)
+    page.screenshot(path=str(OUT / "final-inference.png"), clip=FINAL_HERO_CLIP)
+    print("wrote final-inference.png")
+
+    page.goto(web + "/validation")
+    page.wait_for_function("document.body.innerText.includes('published runs')", timeout=60_000)
+    page.wait_for_timeout(800)
+    page.add_style_tag(content=hide_dev_overlay)
+    page.locator("main").screenshot(path=str(OUT / "final-validation.png"))
+    print("wrote final-validation.png")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--web", default="http://localhost:3000")
@@ -53,6 +100,9 @@ def main() -> None:
             print("wrote calculator.png")
             page.screenshot(path=str(OUT / "calculator-cost.png"), clip=COST_CLIP, full_page=True)
             print("wrote calculator-cost.png")
+
+        if "final" in targets:
+            final_shots(page, args.web.rstrip("/"))
 
         if "api" in targets:
             page.set_viewport_size({"width": 900, "height": 600})

@@ -8,6 +8,7 @@ from engine.validation import PUBLISHED_RUNS, TOLERANCE, PublishedRun, validate_
 KNOWN_MISSES = {
     "llama-3.1-8b": "model-card GPU-hours include all stages; implied MFU 14%, ratio 0.38 at v0.1",
     "llama-3.1-70b": "model-card GPU-hours include all stages; ratio 0.67 at v0.1",
+    "deepseek-v3": "expert-parallel all-to-all and sparse expert GEMMs not modeled; ratio 0.57",
 }
 
 
@@ -29,6 +30,12 @@ def test_predicted_gpu_hours_within_tolerance(run: PublishedRun) -> None:
     )
 
 
-def test_at_least_four_runs_within_tolerance() -> None:
+def test_success_metric_at_least_five_runs_within_tolerance() -> None:
+    """Proposal success metric: GPU-hours within ±25% for at least 5 published runs."""
     rows = [validate_run(r) for r in PUBLISHED_RUNS]
-    assert sum(r.within_tolerance for r in rows) >= 4
+    assert sum(r.within_tolerance for r in rows) >= 5
+
+
+def test_every_miss_is_a_documented_known_miss() -> None:
+    misses = {r.slug for r in PUBLISHED_RUNS if not validate_run(r).within_tolerance}
+    assert misses == set(KNOWN_MISSES)

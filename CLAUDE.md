@@ -11,7 +11,8 @@ every engine function cites the section it implements.
   `engine/presets.py`; assumptions in `engine/constants.py`.
 - `api/` — FastAPI service over the engine (`uv run uvicorn api.main:app`).
 - `web/` — Next.js 15 calculator UI (`cd web && pnpm dev`).
-- `collectors/` — nightly price collectors (placeholder in alpha).
+- `collectors/` — nightly price collectors (RunPod, Vast.ai); write
+  `data/prices.json`, which the API loads and passes into the engine.
 - `tests/` — pytest + Hypothesis; golden tests against published runs.
 - `docs/` — `MODELING.md` (equations), `prompts.md` (prompt log),
   `alpha-release.md` (deliverable), proposal and spec PDFs.
@@ -25,7 +26,8 @@ every engine function cites the section it implements.
    property test.
 
 ## Commands
-- `uv sync --all-groups` then `make check` (ruff + mypy --strict + pytest).
+- `uv sync --all-groups` then `make check` (ruff + mypy --strict + pytest with an
+  85% engine coverage gate).
 - `make api` / `make web` to run locally; API on :8000, web on :3000.
 
 ## Attribution

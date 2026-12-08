@@ -5,6 +5,24 @@ from engine.models import GPUSpec, ModelSpec
 GIB = 2**30
 
 MODEL_PRESETS: dict[str, ModelSpec] = {
+    "llama-1-33b": ModelSpec(
+        name="LLaMA 33B",
+        n_layers=60,
+        d_model=6656,
+        n_heads=52,
+        n_kv_heads=52,
+        d_ff=17920,
+        vocab_size=32000,
+    ),
+    "llama-1-65b": ModelSpec(
+        name="LLaMA 65B",
+        n_layers=80,
+        d_model=8192,
+        n_heads=64,
+        n_kv_heads=64,
+        d_ff=22016,
+        vocab_size=32000,
+    ),
     "llama-2-7b": ModelSpec(
         name="Llama 2 7B",
         n_layers=32,
@@ -67,6 +85,23 @@ MODEL_PRESETS: dict[str, ModelSpec] = {
         n_kv_heads=8,
         d_ff=14336,
         vocab_size=32000,
+    ),
+    # Mixture of experts (§9). Layer shapes are from section 4.2 of the DeepSeek-V3 report:
+    # 1 shared + 256 routed experts, 8 routed active per token, first 3 layers dense. The
+    # resulting totals (672B total, 38B active) match the report's 671B and 37B. Multi-head
+    # latent attention is approximated by standard attention.
+    "deepseek-v3": ModelSpec(
+        name="DeepSeek-V3 (MoE)",
+        n_layers=61,
+        d_model=7168,
+        n_heads=128,
+        n_kv_heads=128,
+        d_ff=18432,
+        vocab_size=129280,
+        n_experts=257,
+        n_active_experts=9,
+        d_ff_expert=2048,
+        n_dense_layers=3,
     ),
     "qwen2.5-72b": ModelSpec(
         name="Qwen2.5 72B",
