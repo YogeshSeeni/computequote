@@ -443,6 +443,7 @@ function SensitivitySection({ cases }: { cases: SensitivityCase[] }) {
   const axis = Math.max(0.1, ...deltas);
   return (
     <Section title="What moves the cost" aside="one input changed at a time">
+      <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left">
@@ -468,7 +469,7 @@ function SensitivitySection({ cases }: { cases: SensitivityCase[] }) {
                     <span className="text-xs text-ink-3">{c.reason}</span>
                   ) : (
                     <div className="flex items-center gap-2">
-                      <div className="relative h-3 w-40 shrink-0 rounded-sm bg-surface-2">
+                      <div className="relative h-3 w-20 shrink-0 rounded-sm bg-surface-2 sm:w-40">
                         <div className="absolute inset-y-0 left-1/2 w-px bg-ink-3" />
                         <div
                           className={`absolute inset-y-0 ${d > 0 ? "bg-danger" : "bg-accent"}`}
@@ -491,6 +492,7 @@ function SensitivitySection({ cases }: { cases: SensitivityCase[] }) {
           })}
         </tbody>
       </table>
+      </div>
     </Section>
   );
 }

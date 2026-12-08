@@ -2,9 +2,18 @@
 
 Expo: Thursday December 10, 7:00 to 10:00 PM, CoDa B60. Room opens 6:30.
 
-**Before you start:** open the three tabs below. If the venue network fails, run
-`make api` and `make web` and use `http://localhost:3000` instead (the share
-URLs work with either host).
+**Before you start:** open the three tabs below and run one estimate, so the API is warm.
+Dollar figures move with the nightly prices; GPU-hours, days and MFU do not.
+
+**If the venue network fails**, run the app locally. Port 3000 is used by another app on this
+laptop, so use 3001 (tested on December 7):
+
+```bash
+COMPUTEQUOTE_CORS_ORIGINS=http://localhost:3001 uv run uvicorn api.main:app --port 8000
+cd web && PORT=3001 pnpm dev        # then open http://localhost:3001
+```
+
+The share URLs below work with either host.
 
 1. Training: <https://computequote.vercel.app/?model=llama-3-70b&gpu=h100-sxm-80gb&n_gpus=1024&tokens_t=15&seq_len=8192&batch_m=8.388608&precision=bf16&zero=auto&recompute=auto>
 2. Inference: <https://computequote.vercel.app/inference?model=llama-3-70b&gpu=h100-sxm-80gb&n_gpus=8&prompt_tokens=2000&output_tokens=500&precision=bf16&batch_seqs=&utilization_pct=60>
@@ -20,7 +29,7 @@ URLs work with either host).
 
 ## 2. Working demo (3 min)
 - **Training tab.** Llama 3 70B, 15T tokens, 1,024 H100s. Point at: the green verdict and the
-  chosen config; 4.46M GPU-hours, 181 days, $12M; the memory bar (activations dominate).
+  chosen config; 4.46M GPU-hours, 181 days, roughly $11M to $12M; the memory bar (activations dominate).
 - Change GPUs to 8 and press Estimate: the verdict turns red with the reason. Change it back.
 - **Cost by provider:** RunPod and Vast.ai rows are from last night's collector; the others are
   flagged stale on purpose.
@@ -36,12 +45,12 @@ URLs work with either host).
 - Claude Code, plan mode first, subagents for independent modules.
 - The setup: `MODELING.md` is the contract (equations before code); `CLAUDE.md` has three rules
   (no I/O in the engine, units in every name, every PR adds a test); `make check` runs lint,
-  strict types, 164 tests and a coverage gate in about 15 seconds; CI greps the engine for I/O.
+  strict types, 165 tests and a coverage gate in about 15 seconds; CI greps the engine for I/O.
 - No LLM runs in the product.
 
 ## 4. Reflection and learnings (1 to 2 min)
 - **Against the October metrics:** accuracy met (8 of 11, target 5); search p95 50 ms (target
-  1 s); coverage 99.5% (target 85%); cost exact to the cent. **Missed:** live prices for 2
+  1 s); coverage 99.4% (target 85%); cost exact to the cent. **Missed:** live prices for 2
   providers, not 8; the under-2-minute usability test was [state your result].
 - **AI most effective:** equation to code, tests and endpoint in one pass. **Least effective:**
   facts from memory (prices, GPU-hours) and optimism; golden tests against published numbers

@@ -147,6 +147,25 @@ def test_infeasible_when_weights_do_not_fit_and_when_batch_is_too_large() -> Non
     assert "at most 19" in too_big.reason
 
 
+def test_reason_for_weights_not_fitting_ignores_the_requested_batch() -> None:
+    """Found by the acceptance run: the message quoted memory for the whole requested batch."""
+    base = {
+        "model": MODEL_PRESETS["llama-3-70b"],
+        "gpu": H100,
+        "n_gpus": 8,
+        "prompt_tokens": 2000,
+        "output_tokens": 500,
+    }
+    auto = estimate_inference_config(InferJob.model_validate(base), tp=1)
+    huge = estimate_inference_config(InferJob.model_validate({**base, "batch_seqs": 100_000}), 1)
+    assert auto.reason is not None and "136.2 GiB" in auto.reason
+    assert huge.reason == auto.reason
+    fits_weights = estimate_inference_config(
+        InferJob.model_validate({**base, "batch_seqs": 100_000}), tp=4
+    )
+    assert fits_weights.reason is not None and "at most 226" in fits_weights.reason
+
+
 def test_fp8_halves_weights_and_fits_405b_in_one_node() -> None:
     job = InferJob(
         model=MODEL_PRESETS["llama-3.1-405b"],

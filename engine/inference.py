@@ -117,9 +117,10 @@ def estimate_inference_config(job: InferJob, tp: int) -> InferEstimate:
     memory = infer_memory(job, tp, batch)
     if not memory.fits:
         if limit == 0:
+            one_seq = infer_memory(job, tp, 1)
             reason = (
-                f"weights plus one sequence of KV cache need {memory.total_bytes / 2**30:.1f} GiB "
-                f"per GPU at tp={tp}, capacity is {memory.capacity_bytes / 2**30:.1f} GiB"
+                f"weights plus one sequence of KV cache need {one_seq.total_bytes / 2**30:.1f} GiB "
+                f"per GPU at tp={tp}, capacity is {one_seq.capacity_bytes / 2**30:.1f} GiB"
             )
         else:
             reason = f"KV cache for {batch} sequences does not fit at tp={tp}; at most {limit} fit"

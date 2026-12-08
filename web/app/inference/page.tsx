@@ -164,7 +164,7 @@ function InferenceCalculator() {
   return (
     <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-8">
       <form
-        className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4 sm:p-5 lg:sticky lg:top-6 lg:self-start"
+        className="flex min-w-0 flex-col gap-4 rounded-lg border border-line bg-surface p-4 sm:p-5 lg:sticky lg:top-6 lg:self-start"
         onSubmit={(e) => {
           e.preventDefault();
           void run(req);
@@ -235,7 +235,7 @@ function InferenceCalculator() {
         </p>
       </form>
 
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         {error && (
           <pre className="whitespace-pre-wrap rounded-lg border border-danger bg-danger-soft p-4 text-sm text-danger">{error}</pre>
         )}

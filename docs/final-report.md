@@ -54,20 +54,20 @@ These are the success metrics set in the proposal and technical spec at the star
 | GPU-hours within ±25% of reported figures for at least 5 published runs | **8 of 11 runs** within ±25% (`GET /v1/validation`) | Yes |
 | Cost math exact to the cent | Decimal arithmetic, half-up rounding, covered by tests | Yes |
 | Feasibility verdicts match published configs | Not demonstrated. The search picks its own fastest config, which often differs from what the authors ran | No |
-| Config search p95 under 1 second | p95 of **50 ms** over 200 jobs (every preset × GPU × 4 cluster sizes), run locally | Yes |
-| At least 8 providers refreshed daily, stale entries flagged | **2 providers** collected nightly; 7 more from a curated table dated November 5, all flagged stale | No |
+| Config search p95 under 1 second | p95 of **50 ms** over 200 jobs (every preset × GPU × 4 cluster sizes) locally; about 95 ms per search on the deployed API. The full training response takes about 1 s there, because the sensitivity panel runs seven more searches | Yes |
+| At least 8 providers refreshed daily, stale entries flagged | **2 providers** collected nightly by a scheduled job that commits to the repository; 7 more from a curated table dated November 5, all flagged stale | No |
 | New user to shareable estimate in under 2 minutes | *[To fill in: time one or two people from the landing page to a copied link, or state it was not tested.]* | Not yet tested |
-| At least 85% engine test coverage | **99.5%**, enforced as a gate in `make check` and CI | Yes |
+| At least 85% engine test coverage | **99.4%**, enforced as a gate in `make check` and CI | Yes |
 
 Two caveats on the accuracy result. The single efficiency constant was calibrated in November on the Llama 2 and Llama 3.1 runs; the four LLaMA runs added in December were predicted with no constant changed, so they are an out-of-sample check, but all share one GPU type and are not independent of each other. And the three misses are kept in the table: Llama 3.1 8B and 70B (ratios 0.38 and 0.67, where the model card counts every training stage) and DeepSeek-V3 (0.57, where expert-parallel communication is not modeled).
 
 ## 4. How the product works, with examples
 
-**Training estimate.** The example below is a Llama 3 70B pretraining run of 15 trillion tokens on 1,024 H100s. The tool searched 1,608 configurations in 24 ms, found 567 that fit in memory, and recommends tensor parallelism 4 with ZeRO-3. It predicts 4.46M GPU-hours, 181 days of wall-clock time, 40% MFU, and a cost of $12M at the cheapest observed price.
+**Training estimate.** The example below is a Llama 3 70B pretraining run of 15 trillion tokens on 1,024 H100s. The tool searched 1,608 configurations in 24 ms, found 567 that fit in memory, and recommends tensor parallelism 4 with ZeRO-3. It predicts 4.46M GPU-hours, 181 days of wall-clock time, 40% MFU, and a cost of $12M at the cheapest price observed when the screenshot was taken.
 
 ![Training estimate: verdict, six headline numbers and the per-GPU memory breakdown.](screenshots/final-training.png){width=6.3in}
 
-**Prices.** The same GPU-hours are priced on every provider. Rows collected the previous night carry that date; rows from the curated table are marked stale so the reader knows which numbers to re-check.
+**Prices.** The same GPU-hours are priced on every provider. Rows collected the previous night carry that date; rows from the curated table are marked stale so the reader knows which numbers to re-check. The dollar figures move with the nightly prices while the GPU-hours do not: the next night's Vast.ai figure, a median over only three offers, was a third lower and took the same run to $10.7M.
 
 ![Cost by provider. RunPod and Vast.ai rows are collected nightly; the rest are flagged stale.](screenshots/final-prices.png){width=5.2in}
 
@@ -75,7 +75,7 @@ Two caveats on the accuracy result. The single efficiency constant was calibrate
 
 ![Sensitivity panel: one input moved at a time.](screenshots/final-sensitivity.png){width=5.2in}
 
-**Inference estimate.** Serving the same model on 8 H100s at 2,000 prompt and 500 output tokens per request: two replicas of 4 GPUs, 226 concurrent sequences each, decode limited by memory bandwidth rather than compute, and about $2.06 per million output tokens at 60% utilization. The page states that this is a roofline upper bound that has not been checked against measured serving benchmarks.
+**Inference estimate.** Serving the same model on 8 H100s at 2,000 prompt and 500 output tokens per request: two replicas of 4 GPUs, 226 concurrent sequences each, decode limited by memory bandwidth rather than compute, and about $2 per million output tokens at 60% utilization ($2.06 in the screenshot, $1.84 a day later). The page states that this is a roofline upper bound that has not been checked against measured serving benchmarks.
 
 ![Inference estimate: cost per million tokens, throughput, latency and memory.](screenshots/final-inference.png){width=6.3in}
 
@@ -115,8 +115,8 @@ The repository was organized so that an agent can make a correct change without 
 
 - **`docs/MODELING.md`** is the contract. Equations are written and reviewed there first; the agent implements a section and cites it. When a number looks wrong, the fix is a sentence in the spec plus a test.
 - **One command, `make check`**, runs ruff, mypy in strict mode and pytest with an 85% engine coverage gate. It takes about 15 seconds, so an agent can run it after every change.
-- **Tests that encode domain truth**: 164 tests, including golden tests against the 11 published runs, Hypothesis property tests for invariants (memory never increases with more parallelism; time components sum to the step time), and hand-computed examples for each new equation.
-- **CI** (GitHub Actions) repeats `make check`, runs the no-I/O grep on `engine/`, and lints and builds the web app. A second workflow collects prices nightly.
+- **Tests that encode domain truth**: 165 tests, including golden tests against the 11 published runs, Hypothesis property tests for invariants (memory never increases with more parallelism; time components sum to the step time), and hand-computed examples for each new equation.
+- **CI** (GitHub Actions) repeats `make check`, runs the no-I/O grep on `engine/`, and lints and builds the web app. A second workflow collects prices nightly. Vercel builds a preview of the API and the web app for every pull request and deploys `main` to production.
 
   ```yaml
   - name: engine does no I/O
@@ -147,12 +147,13 @@ The primary harness was **Claude Code** in the terminal: Claude Fable 5.1 for th
 - **Unit-carrying names with mypy strict.** There was no unit bug in either session. mypy also caught a real mistake in a new test (dividing a value that could be `None`).
 - **`MODELING.md` before code.** Each December feature began as a new section, which made the hand-checked tests straightforward to write.
 - **Looking at the screenshot.** A browser check of the new pages returned console errors and a screenshot of a different application that happened to be running on the same port. Reading the image, not the exit code, caught it.
+- **An acceptance pass against the live site.** After merging, 55 scripted API and browser checks found three defects that 164 passing tests and green CI had not: Vercel was building the web app from the wrong directory, so pushes to `main` would not have updated the site; an inference error message quoted a memory figure thousands of times too large; and two pages overflowed a phone screen. All three were fixed.
 
 **Overhead, or did not work as intended:**
 
-- **The coverage gate** sits at 85% while coverage is 99.5%, so it has never failed. It also made running a single test file report failure, which is noise.
+- **The coverage gate** sits at 85% while coverage is 99.4%, so it has never failed. It also made running a single test file report failure, which is noise.
 - **Pre-commit hooks** arrived on the last day and duplicate CI; they have prevented nothing yet.
-- **The harness's permission checks** blocked merging a pull request automatically. That is the guardrail doing its job, but it left the nightly price workflow unable to run until I merged by hand.
+- **The harness's permission checks** blocked merging a pull request automatically. That is the guardrail doing its job, but the nightly price workflow could not run until I approved the merge.
 - **Planned and never built:** the AI pull-request review Action, issue templates and a dev container.
 
 ## Where agents gave the most leverage, and where I stepped in
@@ -177,7 +178,8 @@ I stepped in on scope and on honesty. I chose what to cut (Postgres, short links
 - **Not built:** collectors for seven providers, price history, Postgres, short links, share-card images, the interleaved pipeline schedule, expert-parallel communication for MoE, API break-even for inference, the custom model editor in the UI, the AI review Action.
 - **Still hand-entered, not live:** the curated price table for seven providers (dated November 5 and flagged stale), the GPU datasheet values, and the assumed cluster sizes for runs whose papers do not state them (marked "assumed" on the validation page).
 - **Not validated:** inference estimates. The model is an upper bound with a calibration constant borrowed from training.
-- **Not yet verified:** the nightly price workflow has not completed a scheduled run on the main branch at the time of writing; the collectors themselves were run and tested by hand.
+- **Verified once, by hand:** the nightly price workflow was triggered manually on `main`, collected 12 observations and committed them, and the deployed API served them. Its first unattended scheduled run had not happened at the time of writing.
+- **Noisy by construction:** the Vast.ai price is a median over as few as three marketplace offers, and moved by a third between two collections half an hour apart.
 
 ## Other trouble
 
