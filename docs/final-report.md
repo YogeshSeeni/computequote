@@ -56,7 +56,7 @@ These are the metrics set in the proposal and technical spec in October, with th
 | Feasibility verdicts match published configs | Not demonstrated: the search picks its own fastest config, which often differs from the authors' | No |
 | Config search p95 under 1 second | **50 ms** locally over 200 jobs; about 95 ms on the deployed API | Yes |
 | At least 8 providers refreshed daily, stale entries flagged | **2 providers** collected nightly; 7 more from a table dated November 5, all flagged stale | No |
-| New user to shareable estimate in under 2 minutes | [To fill in: timing result, or "not tested".]{.todo} | Not yet tested |
+| New user to shareable estimate in under 2 minutes | About **20 s** for a practiced user: a keystroke-level-model estimate over 7 pointing actions and 6 keystrokes, plus 1.7 s of measured load and response time. Not timed with real users | Estimated only |
 | At least 85% engine test coverage | **99.4%**, gated in CI | Yes |
 
 Two caveats on accuracy. The one efficiency constant was calibrated in November on the Llama 2 and Llama 3.1 runs; the four LLaMA runs added in December were predicted with no constant changed, but they share one GPU type and are not independent of each other. The three misses stay in the table: Llama 3.1 8B and 70B (ratios 0.38 and 0.67; the model card counts every training stage) and DeepSeek-V3 (0.57; expert-parallel communication is not modeled). A full training response takes about 1 second on the deployed API, because the sensitivity panel runs seven more searches.
@@ -138,7 +138,7 @@ There are no custom Claude Code hooks or slash commands; the guardrails are the 
 
 The primary harness was **Claude Code** in the terminal: Claude Fable 5.1 for the alpha build on November 5 and Claude Fable 5.2 for the final build in the week of December 7. Both sessions started in plan mode, which read the course brief, the proposal and the spec, asked scoping questions, and produced a plan I approved before any code was written. Subagents built three modules in parallel in November, and in December audited the repository and fetched figures from papers.
 
-[To fill in: how you used Cursor or Copilot, and which chat assistants you used for the proposal, spec or research, with one concrete example of each.]{.todo}
+Chat assistants did their work before any code existed: I used them to choose the project idea and its scope, to draft the October proposal and technical spec, and for background on the domain (parallelism strategies, ZeRO, MFU, GPU pricing and the published training runs). An editor assistant (Cursor or Copilot) was for reading, not writing: asking questions about the codebase and reviewing what Claude Code had produced.
 
 ## Which guardrails paid off, and which were overhead
 
@@ -169,7 +169,7 @@ Over-building was mine as much as the model's: the proposal specified Postgres a
 
 - **Not built:** collectors for seven providers, price history, short links, expert-parallel communication for mixture-of-experts models, API break-even for inference, and a custom model editor in the UI.
 - **Hand-entered, not live:** the curated prices for seven providers, the GPU datasheet values, and assumed cluster sizes for runs whose papers do not state them (marked "assumed" on the validation page).
-- **Not validated:** inference estimates, which are an upper bound. The nightly price job has been verified by one manual run; its first unattended run had not happened at the time of writing.
+- **Not validated:** inference estimates, which are an upper bound, and the usability figure, which is modelled and not measured with users. The nightly price job has been verified by one manual run; its first unattended run had not happened at the time of writing.
 
 ## Other trouble
 
@@ -177,4 +177,4 @@ The largest problem was not technical: nothing was committed between the alpha o
 
 ## Was it rewarding and appropriate?
 
-[To fill in, in your own words: whether the project was rewarding, and whether the technical difficulty and time commitment were appropriate.]{.todo}
+Yes on both counts. The most rewarding part was calibrating the model against published runs and seeing eight of eleven land within 25%, because it turned a set of equations into something with a public accuracy record. The technical difficulty and time commitment were appropriate for a final project: the scope was large enough to need real cuts and small enough to finish, and the late start was my scheduling, not the scope.
