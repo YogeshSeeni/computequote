@@ -63,8 +63,8 @@ def _activation_bytes_per_token_per_layer(
     model: ModelSpec, precision: Precision, recompute: Recompute, tp: int
 ) -> Fraction:
     coeff_d_model, coeff_d_ff = ACTIVATION_COEFFS[recompute.value]
-    stored = coeff_d_model * model.d_model + coeff_d_ff * model.d_ff
-    return Fraction(stored * act_bytes_per_element(precision), 2 * tp)
+    stored = coeff_d_model * model.d_model + coeff_d_ff * model.ffn_active_width
+    return stored * act_bytes_per_element(precision) / (2 * tp)
 
 
 def activation_bytes_per_token_per_layer(

@@ -28,19 +28,19 @@ BYTES_PER_WEIGHT = 2  # §2.1 bf16 weights; the same figure sizes the DP gradien
 
 
 def flops_per_token(model: ModelSpec, seq_len: int, recompute: Recompute) -> float:
-    """§3.1: `6·N + 12·L·s·d`, plus recompute extra.
+    """§3.1: `6·N + 12·L·s·d`, plus recompute extra; `N` is `n_active_params` (§9).
 
     `selective` re-runs the attention core (`4·L·s·d`); `full` re-runs the whole
     forward pass (`2·N + 4·L·s·d`).
     """
     attention_core = 12 * model.n_layers * seq_len * model.d_model
-    dense = 6 * model.n_params
+    dense = 6 * model.n_active_params
     if recompute is Recompute.NONE:
         extra = 0
     elif recompute is Recompute.SELECTIVE:
         extra = 4 * model.n_layers * seq_len * model.d_model
     else:
-        extra = 2 * model.n_params + 4 * model.n_layers * seq_len * model.d_model
+        extra = 2 * model.n_active_params + 4 * model.n_layers * seq_len * model.d_model
     return float(dense + attention_core + extra)
 
 
@@ -172,7 +172,8 @@ def estimate_perf(
 
     # §3.6: model-FLOPs convention (6N only; attention and recompute excluded).
     peak = job.gpu.peak_flops_per_s(job.precision)
-    mfu = job.global_batch_tokens * 6 * model.n_params / (step_time_s * parallel.n_gpus * peak)
+    model_flops = job.global_batch_tokens * 6 * model.n_active_params
+    mfu = model_flops / (step_time_s * parallel.n_gpus * peak)
     tokens_per_s = job.global_batch_tokens / step_time_s
 
     return PerfEstimate(

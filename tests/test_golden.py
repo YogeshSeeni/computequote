@@ -8,6 +8,7 @@ from engine.validation import PUBLISHED_RUNS, TOLERANCE, PublishedRun, validate_
 KNOWN_MISSES = {
     "llama-3.1-8b": "model-card GPU-hours include all stages; implied MFU 14%, ratio 0.38 at v0.1",
     "llama-3.1-70b": "model-card GPU-hours include all stages; ratio 0.67 at v0.1",
+    "deepseek-v3": "expert-parallel all-to-all and sparse expert GEMMs not modeled; ratio 0.57",
 }
 
 

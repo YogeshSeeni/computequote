@@ -158,7 +158,7 @@ ranked by ascending `step_time_s`. Ties break toward smaller `pp`, then smaller
   network or clock I/O); the API loads the file and passes it in.
 
 ## §6 Validation against published runs
-`engine/validation.py` holds reported GPU-hours for 10 public runs with the
+`engine/validation.py` holds reported GPU-hours for 11 public runs with the
 cluster size, sequence length and global batch used for each (stated where the
 source gives them, otherwise assumed and marked so in the run's notes). For each
 run the search picks the best config and `gpu_hours` is compared with the
@@ -169,8 +169,9 @@ reported figure. Target: `|predicted / reported − 1| ≤ 0.25`.
 | LLaMA 7B / 13B / 33B / 65B (A100) | LLaMA paper, Tables 2 and 15 | 82,432 / 135,168 / 530,432 / 1,022,362 | 0.97 / 1.11 / 1.02 / 1.04 |
 | Llama 2 7B / 13B / 70B (A100) | Llama 2 paper, Table 2 | 184,320 / 368,640 / 1,720,320 | 0.92 / 0.86 / 0.96 |
 | Llama 3.1 8B / 70B / 405B (H100) | Llama 3.1 model card | 1.46M / 7.0M / 30.84M | 0.38 / 0.67 / 1.11 |
+| DeepSeek-V3 (2048 H800, FP8, MoE) | DeepSeek-V3 report, Table 1 | 2.664M | 0.57 |
 
-8 of 10 runs are within ±25%. `MATMUL_EFFICIENCY = 0.55` was calibrated on
+8 of 11 runs are within ±25%. `MATMUL_EFFICIENCY = 0.55` was calibrated on
 2026-11-05 against the Llama 2 and Llama 3.1 runs only; the four LLaMA runs were
 added on 2026-12-07 with no constant changed, so they are an out-of-sample
 check. They are not independent of each other: all four share the A100 and the
@@ -179,8 +180,10 @@ same efficiency constant.
 Reported figures include restarts, evaluation and checkpointing, which the
 engine does not model. Llama 3.1 8B (0.38) and 70B (0.67) miss because the
 model-card GPU-hours cover every training stage, not just the 15T-token
-pretraining run that is modeled; they stay in the table as known misses rather
-than being fitted. `GET /v1/validation` and the web validation page serve this
+pretraining run that is modeled. DeepSeek-V3 (0.57) misses because §9 does not
+model expert-parallel communication or the lower efficiency of many small
+expert GEMMs. All three stay in the table as known misses rather than being
+fitted. `GET /v1/validation` and the web validation page serve this
 table live from the engine.
 
 ## §7 Assumptions (engine/constants.py)
@@ -248,3 +251,31 @@ feasible ones are ranked by GPU-hours per million output tokens.
 charging the whole request to its output tokens;
 `usd_per_million_total_tokens` multiplies that by `o / (p + o)`. Both are
 quantized half-up to $0.0001. Computed per price observation as in §5.
+
+## §9 Mixture of experts (MoE)
+`ModelSpec` gains `n_experts` (experts per MoE layer, shared ones included; 0
+means dense), `n_active_experts` (experts a token passes through, shared ones
+included), `d_ff_expert` (hidden width of one expert) and `n_dense_layers`
+(leading layers that keep the dense FFN of width `d_ff`).
+`n_moe_layers = L − n_dense_layers`.
+
+- Expert params: `3·d·d_ff_expert` if gated else `2·d·d_ff_expert`. Router
+  params per MoE layer: `d · n_experts`.
+- `N` (stored) `= L·(attn + norm) + n_dense_layers·ffn(d_ff)
+  + n_moe_layers·(n_experts·expert + router) + embeddings`.
+- `N_active` (computed per token) is the same with `n_active_experts` in place
+  of `n_experts`. For a dense model `N_active = N`.
+- Memory (§2.1) and data-parallel gradient volume (§3.4) use `N`: every expert
+  is stored, has gradients and optimizer state.
+- FLOPs (§3.1), MFU (§3.6) and inference forward FLOPs (§8.2) use `N_active`.
+- Activation memory (§2.2) uses `ffn_active_width`, the layer-averaged FFN
+  width a token passes through:
+  `(n_dense_layers·d_ff + n_moe_layers·n_active_experts·d_ff_expert) / L`,
+  in place of `d_ff`.
+- Check: DeepSeek-V3 preset → `N` = 672.2B, `N_active` = 38.7B (report: 671B
+  and 37B; the preset uses standard attention in place of MLA).
+
+**Not modeled:** expert parallelism and its all-to-all token exchange, load
+imbalance across experts, and the lower GEMM efficiency of many small expert
+matrices. The search still partitions with `tp`, `pp` and `dp` only, so MoE
+predictions are expected to run low (DeepSeek-V3: 0.57, §6).

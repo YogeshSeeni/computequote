@@ -8,6 +8,7 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
+from fractions import Fraction
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
@@ -28,7 +29,7 @@ ZeroStage = Literal[0, 1, 2, 3]
 
 
 class ModelSpec(BaseModel):
-    """Dense decoder-only transformer (MODELING.md §1)."""
+    """Decoder-only transformer, dense or mixture-of-experts (MODELING.md §1, §9)."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -41,6 +42,11 @@ class ModelSpec(BaseModel):
     vocab_size: int = Field(gt=0)
     ffn_gated: bool = True
     tied_embeddings: bool = False
+    # §9 mixture of experts; n_experts = 0 means a dense model.
+    n_experts: int = Field(default=0, ge=0)
+    n_active_experts: int = Field(default=0, ge=0)
+    d_ff_expert: int = Field(default=0, ge=0)
+    n_dense_layers: int = Field(default=0, ge=0)
 
     @model_validator(mode="after")
     def _check_heads(self) -> ModelSpec:
@@ -48,7 +54,42 @@ class ModelSpec(BaseModel):
             raise ValueError("d_model must be divisible by n_heads")
         if self.n_heads % self.n_kv_heads:
             raise ValueError("n_heads must be divisible by n_kv_heads")
+        if self.n_experts:
+            if not 0 < self.n_active_experts <= self.n_experts:
+                raise ValueError("n_active_experts must be between 1 and n_experts")
+            if self.d_ff_expert <= 0:
+                raise ValueError("d_ff_expert must be positive for a mixture-of-experts model")
+            if self.n_dense_layers > self.n_layers:
+                raise ValueError("n_dense_layers cannot exceed n_layers")
+        elif self.n_active_experts or self.d_ff_expert or self.n_dense_layers:
+            raise ValueError("expert fields require n_experts > 0")
         return self
+
+    @property
+    def n_moe_layers(self) -> int:
+        """§9: layers whose FFN is a set of experts (0 for a dense model)."""
+        return self.n_layers - self.n_dense_layers if self.n_experts else 0
+
+    def _params_with_experts(self, experts_per_layer: int) -> int:
+        """§9: parameter count with `experts_per_layer` experts counted in each MoE layer."""
+        ffn_matrices = 3 if self.ffn_gated else 2
+        expert_params = ffn_matrices * self.d_model * self.d_ff_expert
+        router_params = self.d_model * self.n_experts
+        return (
+            self.n_layers * (self.attention_params_per_layer + self.norm_params_per_layer)
+            + (self.n_layers - self.n_moe_layers) * self.ffn_params_per_layer
+            + self.n_moe_layers * (experts_per_layer * expert_params + router_params)
+            + self.embedding_params
+        )
+
+    @property
+    def ffn_active_width(self) -> Fraction:
+        """§9: FFN hidden width a token passes through, averaged over layers (`d_ff` if dense)."""
+        dense_layers = self.n_layers - self.n_moe_layers
+        active = dense_layers * self.d_ff + self.n_moe_layers * (
+            self.n_active_experts * self.d_ff_expert
+        )
+        return Fraction(active, self.n_layers)
 
     @property
     def d_head(self) -> int:
@@ -86,7 +127,14 @@ class ModelSpec(BaseModel):
     @computed_field  # type: ignore[prop-decorator]
     @property
     def n_params(self) -> int:
-        return self.n_layers * self.params_per_layer + self.embedding_params
+        """Total parameters: what must be stored (§1.1, §9)."""
+        return self._params_with_experts(self.n_experts)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def n_active_params(self) -> int:
+        """Parameters a token passes through: what costs FLOPs (§9). Equals `n_params` if dense."""
+        return self._params_with_experts(self.n_active_experts)
 
 
 class GPUSpec(BaseModel):

@@ -68,8 +68,8 @@ def max_batch_seqs(job: InferJob, tp: int) -> int:
 
 
 def forward_flops_per_token(model: ModelSpec, context_tokens: float) -> float:
-    """§8.2: one forward pass per token, `2·N + 4·L·c·d` (the forward third of §3.1)."""
-    return 2 * model.n_params + 4 * model.n_layers * context_tokens * model.d_model
+    """§8.2: one forward pass per token, `2·N_active + 4·L·c·d` (the forward third of §3.1)."""
+    return 2 * model.n_active_params + 4 * model.n_layers * context_tokens * model.d_model
 
 
 def pass_times_s(

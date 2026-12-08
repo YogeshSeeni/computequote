@@ -32,8 +32,15 @@ export interface ModelSpec {
   vocab_size: number;
   ffn_gated: boolean;
   tied_embeddings: boolean;
-  /** computed_field */
+  /** mixture of experts; 0 means dense */
+  n_experts: number;
+  n_active_experts: number;
+  d_ff_expert: number;
+  n_dense_layers: number;
+  /** computed_field: parameters stored */
   n_params: number;
+  /** computed_field: parameters a token passes through (equals n_params if dense) */
+  n_active_params: number;
 }
 
 export interface GPUSpec {
@@ -117,7 +124,7 @@ export interface CostEstimate {
 
 export interface EstimateRequest {
   /** Preset slug (see /v1/presets) or a full spec. The UI only sends slugs. */
-  model: string | Omit<ModelSpec, "n_params">;
+  model: string | Omit<ModelSpec, "n_params" | "n_active_params">;
   gpu: string;
   n_gpus: number;
   seq_len: number;
