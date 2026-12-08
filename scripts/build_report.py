@@ -14,7 +14,6 @@ DOCS = Path("docs")
 MD = DOCS / "final-report.md"
 HTML = DOCS / "final-report.html"
 PDF = DOCS / "final-report.pdf"
-MARGIN_IN = {"top": "0.8in", "bottom": "0.8in", "left": "0.9in", "right": "0.9in"}
 
 
 def main() -> None:
@@ -39,7 +38,12 @@ def main() -> None:
         page = browser.new_page()
         page.goto(HTML.resolve().as_uri())
         page.wait_for_load_state("networkidle")
-        page.pdf(path=str(PDF), format="Letter", print_background=True, margin=MARGIN_IN)
+        page.pdf(
+            path=str(PDF),
+            format="Letter",
+            print_background=True,
+            margin={"top": "0.8in", "bottom": "0.8in", "left": "0.9in", "right": "0.9in"},
+        )
         browser.close()
     HTML.unlink()
     print(f"wrote {PDF} ({PDF.stat().st_size // 1024} KB)")
