@@ -1,11 +1,11 @@
 {
-  "collected_at": "2026-12-08T00:16:26+00:00",
+  "collected_at": "2026-12-08T18:19:46+00:00",
   "observations": [
     {
       "provider": "Vast.ai",
       "gpu_slug": "a100-sxm-80gb",
-      "price_usd_per_gpu_hour": "1.256",
-      "billing": "marketplace median of 23 verified offers",
+      "price_usd_per_gpu_hour": "1.383",
+      "billing": "marketplace median of 6 verified offers",
       "source_url": "https://vast.ai/pricing",
       "observed_date": "2026-12-08"
     },
@@ -36,8 +36,8 @@
     {
       "provider": "Vast.ai",
       "gpu_slug": "b200-sxm-180gb",
-      "price_usd_per_gpu_hour": "8.751",
-      "billing": "marketplace median of 8 verified offers",
+      "price_usd_per_gpu_hour": "8.128",
+      "billing": "marketplace median of 7 verified offers",
       "source_url": "https://vast.ai/pricing",
       "observed_date": "2026-12-08"
     },
@@ -50,19 +50,19 @@
       "observed_date": "2026-12-08"
     },
     {
-      "provider": "Vast.ai",
-      "gpu_slug": "h100-sxm-80gb",
-      "price_usd_per_gpu_hour": "2.402",
-      "billing": "marketplace median of 3 verified offers",
-      "source_url": "https://vast.ai/pricing",
-      "observed_date": "2026-12-08"
-    },
-    {
       "provider": "RunPod",
       "gpu_slug": "h100-sxm-80gb",
       "price_usd_per_gpu_hour": "2.69",
       "billing": "on-demand, community cloud",
       "source_url": "https://www.runpod.io/pricing",
+      "observed_date": "2026-12-08"
+    },
+    {
+      "provider": "Vast.ai",
+      "gpu_slug": "h100-sxm-80gb",
+      "price_usd_per_gpu_hour": "3.872",
+      "billing": "marketplace median of 6 verified offers",
+      "source_url": "https://vast.ai/pricing",
       "observed_date": "2026-12-08"
     },
     {
@@ -84,8 +84,8 @@
     {
       "provider": "Vast.ai",
       "gpu_slug": "h200-sxm-141gb",
-      "price_usd_per_gpu_hour": "4.278",
-      "billing": "marketplace median of 8 verified offers",
+      "price_usd_per_gpu_hour": "5.215",
+      "billing": "marketplace median of 10 verified offers",
       "source_url": "https://vast.ai/pricing",
       "observed_date": "2026-12-08"
     },
