@@ -7,6 +7,7 @@ import type {
   EstimateResponse,
   JobSummary,
   ProviderCost,
+  SensitivityCase,
 } from "@/lib/api";
 import {
   fmtBig,
@@ -58,6 +59,9 @@ export function Results({ result, loading, error, stale, getShareUrl }: Props) {
           )}
           <MemorySection result={result} />
           {result.cost && <ProviderTable cost={result.cost} />}
+          {result.sensitivity.length > 0 && (
+            <SensitivitySection cases={result.sensitivity} />
+          )}
           <AlternativesTable alternatives={result.alternatives} />
           <p className="num text-xs text-ink-3">
             engine {result.engine_version} · {fmtInt(result.n_feasible)} feasible ·{" "}
@@ -412,6 +416,81 @@ function AlternativesTable({ alternatives }: { alternatives: ConfigResult[] }) {
           </table>
         </div>
       )}
+    </Section>
+  );
+}
+
+const LEVER_NAMES: Record<SensitivityCase["lever"], string> = {
+  gpus: "Cluster size",
+  batch: "Global batch",
+  precision: "Precision",
+  efficiency: "Compute efficiency",
+  price: "GPU price",
+};
+
+function fmtDelta(fraction: number | null): string {
+  if (fraction === null) return "–";
+  const pct = fraction * 100;
+  if (Math.abs(pct) < 0.05) return "0%";
+  return `${pct > 0 ? "+" : "−"}${Math.abs(pct).toFixed(Math.abs(pct) < 10 ? 1 : 0)}%`;
+}
+
+function SensitivitySection({ cases }: { cases: SensitivityCase[] }) {
+  const deltas = cases
+    .map((c) => Math.abs(c.cost_delta_fraction ?? 0))
+    .filter(Number.isFinite);
+  // Symmetric axis, at least ±10% so tiny effects do not fill the bar.
+  const axis = Math.max(0.1, ...deltas);
+  return (
+    <Section title="What moves the cost" aside="one input changed at a time">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="text-left">
+            <Th>Change</Th>
+            <Th>Cost at the same $/GPU-hour</Th>
+            <Th right>Wall-clock</Th>
+          </tr>
+        </thead>
+        <tbody>
+          {cases.map((c) => {
+            const d = c.cost_delta_fraction;
+            const width = d === null ? 0 : (Math.abs(d) / axis) * 50;
+            return (
+              <tr key={`${c.lever}-${c.label}`} className="border-t border-line">
+                <Td>
+                  <span className="block text-xs text-ink-3">
+                    {LEVER_NAMES[c.lever]}
+                  </span>
+                  {c.label}
+                </Td>
+                <Td>
+                  {d === null ? (
+                    <span className="text-xs text-ink-3">{c.reason}</span>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <div className="relative h-3 w-40 shrink-0 rounded-sm bg-surface-2">
+                        <div className="absolute inset-y-0 left-1/2 w-px bg-ink-3" />
+                        <div
+                          className={`absolute inset-y-0 ${d > 0 ? "bg-danger" : "bg-accent"}`}
+                          style={
+                            d > 0
+                              ? { left: "50%", width: `${width}%` }
+                              : { right: "50%", width: `${width}%` }
+                          }
+                        />
+                      </div>
+                      <span className="num">{fmtDelta(d)}</span>
+                    </div>
+                  )}
+                </Td>
+                <Td right num>
+                  {fmtDelta(c.wall_clock_delta_fraction)}
+                </Td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </Section>
   );
 }

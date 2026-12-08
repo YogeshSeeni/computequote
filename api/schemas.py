@@ -12,10 +12,13 @@ from engine.models import (
     ConfigResult,
     CostEstimate,
     GPUSpec,
+    InferCostEstimate,
+    InferEstimate,
     ModelSpec,
     ParallelConfig,
     Precision,
     Recompute,
+    SensitivityCase,
     ZeroStage,
 )
 
@@ -61,6 +64,9 @@ class EstimateResponse(BaseModel):
     n_feasible: int
     n_infeasible: int
     infeasible_examples: list[ConfigResult]
+    sensitivity: list[SensitivityCase] = Field(
+        default_factory=list, description="One input moved at a time (MODELING.md §10)"
+    )
     scenario_query: str = Field(description="Query string that reproduces this scenario in the UI")
     search_time_ms: float
 
@@ -125,3 +131,33 @@ class ValidationResponse(BaseModel):
     n_runs: int
     n_within_tolerance: int
     runs: list[ValidationRunRow]
+
+
+class InferRequest(BaseModel):
+    """Body for POST /v1/estimate/infer."""
+
+    model: str | ModelSpec = Field(description="Model preset slug (see /v1/presets) or a full spec")
+    gpu: str = Field(description="GPU preset slug, e.g. h100-sxm-80gb")
+    n_gpus: int = Field(gt=0, examples=[8])
+    prompt_tokens: int = Field(gt=0, examples=[2000])
+    output_tokens: int = Field(gt=0, examples=[500])
+    precision: Precision = Precision.BF16
+    batch_seqs: int | Literal["auto"] = "auto"
+    utilization: float = Field(default=1.0, gt=0, le=1)
+
+
+class InferResponse(BaseModel):
+    """Cheapest feasible replica config with latency, throughput and cost per million tokens."""
+
+    engine_version: str
+    model_slug: str | None
+    model_name: str
+    n_params: int
+    gpu_slug: str
+    gpu_name: str
+    n_gpus: int
+    prompt_tokens: int
+    output_tokens: int
+    best: InferEstimate | None
+    cost: InferCostEstimate | None
+    configs: list[InferEstimate] = Field(description="Every replica size, feasible first")

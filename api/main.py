@@ -7,7 +7,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from api.routes import configs, estimate, meta, validation
+from api.routes import configs, estimate, infer, meta, validation
 from api.schemas import ENGINE_VERSION
 
 app = FastAPI(
@@ -15,7 +15,8 @@ app = FastAPI(
     version=ENGINE_VERSION,
     description=(
         "Predicts memory feasibility, parallelism config, step time, GPU-hours and cost "
-        "for dense-transformer training runs. Deterministic engine, no LLM at runtime."
+        "for dense-transformer training runs, and latency, throughput and cost per million "
+        "tokens for serving. Deterministic engine, no LLM at runtime."
     ),
 )
 
@@ -37,5 +38,6 @@ app.add_middleware(
 )
 app.include_router(meta.router)
 app.include_router(estimate.router, prefix="/v1")
+app.include_router(infer.router, prefix="/v1")
 app.include_router(configs.router, prefix="/v1")
 app.include_router(validation.router, prefix="/v1")

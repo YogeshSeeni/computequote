@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-from engine.constants import MICRO_BATCH_CANDIDATES
+from engine.constants import MATMUL_EFFICIENCY, MICRO_BATCH_CANDIDATES
 from engine.memory import estimate_memory
 from engine.models import ConfigResult, ParallelConfig, Recompute, TrainJob, ZeroStage
 from engine.performance import estimate_perf
@@ -49,7 +49,11 @@ def recompute_modes(job: TrainJob) -> list[Recompute]:
 
 
 def evaluate_config(
-    job: TrainJob, parallel: ParallelConfig, zero_stage: ZeroStage, recompute: Recompute
+    job: TrainJob,
+    parallel: ParallelConfig,
+    zero_stage: ZeroStage,
+    recompute: Recompute,
+    matmul_efficiency: float = MATMUL_EFFICIENCY,
 ) -> ConfigResult:
     """§4: memory first; only configs that fit get a performance estimate."""
     memory = estimate_memory(job, parallel, zero_stage, recompute)
@@ -65,7 +69,7 @@ def evaluate_config(
             memory=memory,
             reason=reason,
         )
-    perf = estimate_perf(job, parallel, zero_stage, recompute, memory)
+    perf = estimate_perf(job, parallel, zero_stage, recompute, memory, matmul_efficiency)
     return ConfigResult(
         parallel=parallel, zero_stage=zero_stage, recompute=recompute, memory=memory, perf=perf
     )
@@ -77,14 +81,14 @@ def _step_time_s(result: ConfigResult) -> float:
     return result.perf.step_time_s
 
 
-def search_configs(job: TrainJob) -> SearchOutcome:
+def search_configs(job: TrainJob, matmul_efficiency: float = MATMUL_EFFICIENCY) -> SearchOutcome:
     """§4: enumerate, prune by memory, rank feasible configs by predicted step time."""
     feasible: list[ConfigResult] = []
     infeasible: list[ConfigResult] = []
     for parallel in candidate_parallel_configs(job):
         for zero_stage in zero_stages(job):
             for recompute in recompute_modes(job):
-                result = evaluate_config(job, parallel, zero_stage, recompute)
+                result = evaluate_config(job, parallel, zero_stage, recompute, matmul_efficiency)
                 (feasible if result.feasible else infeasible).append(result)
     feasible.sort(key=lambda r: (_step_time_s(r), r.parallel.pp, r.parallel.tp))
     infeasible.sort(key=lambda r: r.memory.total_bytes - r.memory.capacity_bytes)

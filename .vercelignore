@@ -1,4 +1,5 @@
-web
+# Applies to both Vercel projects (API at the repo root, web app rooted at web/),
+# so web/ must not be listed here.
 tests
 docs
 scripts
