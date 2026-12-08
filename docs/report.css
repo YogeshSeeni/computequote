@@ -1,0 +1,35 @@
+/* Print stylesheet for docs/final-report.md (scripts/build_report.py). */
+body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11pt;
+       line-height: 1.38; color: #111; max-width: none; margin: 0; padding: 0; }
+header { margin-bottom: 6pt; }
+h1.title { font-size: 19pt; margin: 0 0 2pt 0; border: 0; }
+.subtitle { color: #555; font-size: 10.5pt; margin: 0 0 6pt 0; }
+h1 { font-size: 15pt; margin: 14pt 0 4pt 0; border-bottom: 1.5px solid #333; padding-bottom: 2pt; }
+h2 { font-size: 12pt; margin: 11pt 0 3pt 0; }
+h3 { font-size: 10.5pt; margin: 8pt 0 2pt 0; }
+h1, h2, h3 { break-after: avoid; }
+p, ul, ol { margin: 4pt 0; }
+ul, ol { padding-left: 16pt; }
+li { margin: 2.5pt 0; }
+blockquote { margin: 3pt 0 3pt 4pt; padding-left: 8pt; border-left: 2.5px solid #bbb; color: #222; }
+table { border-collapse: collapse; font-size: 9.6pt; line-height: 1.3; margin: 5pt 0; width: 100%; }
+th, td { border: 1px solid #bbb; padding: 2.5pt 5pt; text-align: left; vertical-align: top; }
+th { background: #f0f0f0; }
+tr, figure, pre, blockquote { break-inside: avoid; }
+code { font-family: Menlo, Consolas, monospace; font-size: 8.8pt; background: #f4f4f4; padding: 0 2pt; }
+pre { background: #f4f4f4; padding: 4pt 6pt; margin: 4pt 0; }
+pre code { padding: 0; font-size: 8pt; white-space: pre-wrap; }
+a { color: #0b57d0; text-decoration: none; }
+img { max-width: 100%; height: auto; border: 1px solid #ddd; display: block; margin: 0 auto; }
+figure { margin: 6pt 0; }
+figcaption { font-size: 8.6pt; color: #555; margin-top: 2pt; text-align: center; }
+.todo { background: #fff3b0; font-style: italic; }
+/* Screenshot rows flow with the text. */
+.row { display: flex; gap: 10pt; align-items: flex-start; break-inside: avoid; margin: 6pt 0; }
+.row figure { flex: 1 1 0; min-width: 0; margin: 0; }
+.row img { width: 100% !important; }
+.crop figure { width: 4.4in; margin: 6pt auto; }
+.crop img { width: 100% !important; aspect-ratio: 1848 / 1500; object-fit: cover; object-position: top; }
+#part-b { break-before: page; }
+col { width: auto !important; }
+@page { size: Letter; }
