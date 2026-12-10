@@ -1,13 +1,13 @@
 {
-  "collected_at": "2026-12-09T20:53:38+00:00",
+  "collected_at": "2026-12-10T22:37:31+00:00",
   "observations": [
     {
       "provider": "Vast.ai",
       "gpu_slug": "a100-sxm-80gb",
-      "price_usd_per_gpu_hour": "1.183",
-      "billing": "marketplace median of 22 verified offers",
+      "price_usd_per_gpu_hour": "1.209",
+      "billing": "marketplace median of 20 verified offers",
       "source_url": "https://vast.ai/pricing",
-      "observed_date": "2026-12-09"
+      "observed_date": "2026-12-10"
     },
     {
       "provider": "RunPod",
@@ -15,7 +15,7 @@
       "price_usd_per_gpu_hour": "1.39",
       "billing": "on-demand, community cloud",
       "source_url": "https://www.runpod.io/pricing",
-      "observed_date": "2026-12-09"
+      "observed_date": "2026-12-10"
     },
     {
       "provider": "RunPod",
@@ -23,7 +23,7 @@
       "price_usd_per_gpu_hour": "2.19",
       "billing": "on-demand, secure cloud",
       "source_url": "https://www.runpod.io/pricing",
-      "observed_date": "2026-12-09"
+      "observed_date": "2026-12-10"
     },
     {
       "provider": "RunPod",
@@ -31,15 +31,15 @@
       "price_usd_per_gpu_hour": "5.98",
       "billing": "on-demand, community cloud",
       "source_url": "https://www.runpod.io/pricing",
-      "observed_date": "2026-12-09"
+      "observed_date": "2026-12-10"
     },
     {
       "provider": "Vast.ai",
       "gpu_slug": "b200-sxm-180gb",
-      "price_usd_per_gpu_hour": "8.751",
-      "billing": "marketplace median of 7 verified offers",
+      "price_usd_per_gpu_hour": "8.128",
+      "billing": "marketplace median of 13 verified offers",
       "source_url": "https://vast.ai/pricing",
-      "observed_date": "2026-12-09"
+      "observed_date": "2026-12-10"
     },
     {
       "provider": "RunPod",
@@ -47,7 +47,7 @@
       "price_usd_per_gpu_hour": "8.99",
       "billing": "on-demand, secure cloud",
       "source_url": "https://www.runpod.io/pricing",
-      "observed_date": "2026-12-09"
+      "observed_date": "2026-12-10"
     },
     {
       "provider": "RunPod",
@@ -55,15 +55,15 @@
       "price_usd_per_gpu_hour": "2.69",
       "billing": "on-demand, community cloud",
       "source_url": "https://www.runpod.io/pricing",
-      "observed_date": "2026-12-09"
+      "observed_date": "2026-12-10"
     },
     {
       "provider": "Vast.ai",
       "gpu_slug": "h100-sxm-80gb",
-      "price_usd_per_gpu_hour": "3.404",
-      "billing": "marketplace median of 10 verified offers",
+      "price_usd_per_gpu_hour": "3.401",
+      "billing": "marketplace median of 9 verified offers",
       "source_url": "https://vast.ai/pricing",
-      "observed_date": "2026-12-09"
+      "observed_date": "2026-12-10"
     },
     {
       "provider": "RunPod",
@@ -71,7 +71,7 @@
       "price_usd_per_gpu_hour": "4.39",
       "billing": "on-demand, secure cloud",
       "source_url": "https://www.runpod.io/pricing",
-      "observed_date": "2026-12-09"
+      "observed_date": "2026-12-10"
     },
     {
       "provider": "RunPod",
@@ -79,15 +79,15 @@
       "price_usd_per_gpu_hour": "3.59",
       "billing": "on-demand, community cloud",
       "source_url": "https://www.runpod.io/pricing",
-      "observed_date": "2026-12-09"
+      "observed_date": "2026-12-10"
     },
     {
       "provider": "Vast.ai",
       "gpu_slug": "h200-sxm-141gb",
-      "price_usd_per_gpu_hour": "5.086",
-      "billing": "marketplace median of 8 verified offers",
+      "price_usd_per_gpu_hour": "4.961",
+      "billing": "marketplace median of 13 verified offers",
       "source_url": "https://vast.ai/pricing",
-      "observed_date": "2026-12-09"
+      "observed_date": "2026-12-10"
     },
     {
       "provider": "RunPod",
@@ -95,7 +95,7 @@
       "price_usd_per_gpu_hour": "5.29",
       "billing": "on-demand, secure cloud",
       "source_url": "https://www.runpod.io/pricing",
-      "observed_date": "2026-12-09"
+      "observed_date": "2026-12-10"
     }
   ]
 }
