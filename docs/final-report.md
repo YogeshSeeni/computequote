@@ -169,7 +169,7 @@ Over-building was mine as much as the model's: the proposal specified Postgres a
 
 - **Not built:** collectors for seven providers, price history, short links, expert-parallel communication for mixture-of-experts models, API break-even for inference, and a custom model editor in the UI.
 - **Hand-entered, not live:** the curated prices for seven providers, the GPU datasheet values, and assumed cluster sizes for runs whose papers do not state them (marked "assumed" on the validation page).
-- **Not validated:** inference estimates, which are an upper bound, and the usability figure, which is modelled and not measured with users. The nightly price job has been verified by one manual run; its first unattended run had not happened at the time of writing.
+- **Not validated:** inference estimates, which are an upper bound, and the usability figure, which is modelled and not measured with users. The nightly price job ran unattended on December 8 and 9 and committed new prices both times.
 
 ## Other trouble
 
