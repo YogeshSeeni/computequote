@@ -1,0 +1,188 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.callouts}
+\graphicspath{{figs/}{../screenshots/}}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{}
+\definecolor{blue}{HTML}{4477AA}
+\definecolor{cyan}{HTML}{66CCEE}
+\definecolor{red}{HTML}{EE6677}
+\definecolor{grey}{HTML}{777777}
+\setbeamercolor{frametitle}{fg=blue}
+\setbeamercolor{title}{fg=blue}
+\setbeamercolor{structure}{fg=blue}
+\setbeamerfont{frametitle}{series=\bfseries}
+\newcommand{\dimtext}[1]{{\small\color{grey}#1}}
+\newcommand{\partlabel}[1]{{\footnotesize\color{grey}\textsc{#1}}\\[2pt]}
+
+\begin{document}
+
+% 1  Context
+\begin{frame}
+\begin{center}
+{\LARGE\bfseries\color{blue} ComputeQuote:\\[2pt] what will this training run cost?}\\[4pt]
+{\small Yogesh Seenichamy \textbullet{} CS146S Final Project \textbullet{} computequote.vercel.app}\\[16pt]
+\begin{tikzpicture}[bubble/.style={rectangle callout, rounded corners=4pt, callout relative pointer={(-0.25,-0.3)}, inner sep=7pt, text width=5.4cm, align=left}]
+\node[bubble, fill=red!25] (a) {Spreadsheet: 6 $\times$ params $\times$ tokens $\div$ peak\\[2pt]\dimtext{Llama 3 70B, 15T tokens: \textbf{1.8M} GPU-hours}};
+\node[bubble, fill=cyan!35, right=1.4cm of a] (b) {ComputeQuote: fits in memory, real efficiency\\[2pt]\dimtext{same run: \textbf{4.46M} GPU-hours, 181 days}};
+\node[below=0.5cm of a, text=red] {\bfseries low by 2.5$\times$};
+\node[below=0.5cm of b, text=grey] {at the 40\% utilization real runs reach};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+% 2  Context: the problem
+\begin{frame}{The one-line estimate is wrong in three ways}
+\partlabel{1. Context and requirements}
+\centering
+\begin{tikzpicture}[box/.style={draw=blue, very thick, rounded corners=4pt, minimum height=2.6cm, text width=3.6cm, align=center, fill=blue!8}, node distance=0.5cm]
+\node[box] (a) {\textbf{It ignores memory}\\[4pt]\dimtext{A model that does not fit needs parallelism, which adds communication time}};
+\onslide<2->{\node[box, right=of a] (b) {\textbf{It assumes peak efficiency}\\[4pt]\dimtext{Published runs reach 30 to 45\% of peak}};}
+\onslide<3->{\node[box, right=of b] (c) {\textbf{Prices are fragmented}\\[4pt]\dimtext{One H100 hour: \$2.69 to \$12.29, and price pages go stale}};}
+\end{tikzpicture}\\[14pt]
+\dimtext{It matters at budgets between \$10K and \$10M}
+\end{frame}
+
+% 3  Context: the solution
+\begin{frame}{Architecture, tokens and GPU in; config, time and dollars out}
+\centering
+\begin{tikzpicture}[box/.style={draw=blue, very thick, rounded corners=4pt, minimum height=1.3cm, minimum width=1.9cm, align=center, fill=blue!8},
+                    arr/.style={-{Stealth[length=7pt]}, very thick, grey}, node distance=0.55cm]
+\node[box, draw=grey, fill=white] (s) {Scenario\\\dimtext{model, GPU}};
+\node[box, right=of s] (m) {Memory\\\dimtext{does it fit?}};
+\node[box, right=of m, fill=blue!25] (c) {Config\\search};
+\node[box, right=of c] (t) {Step time\\\dimtext{GPU-hours}};
+\node[box, right=of t, draw=grey, fill=white] (p) {Price\\\dimtext{per provider}};
+\draw[arr] (s) -- (m); \draw[arr] (m) -- (c); \draw[arr] (c) -- (t); \draw[arr] (t) -- (p);
+\node[below=0.9cm of m, text=blue, xshift=0.6cm] (u) {\textbf{For}: the ML engineer who has to ask for the budget};
+\node[below=0.35cm of u, text=blue] (r) {\textbf{So}: every estimate is a link, and every number has a breakdown};
+\end{tikzpicture}
+\end{frame}
+
+% 4  Demo
+\begin{frame}{Live demo: Llama 3 70B, 15T tokens, 1,024 H100s}
+\partlabel{2. Working demo}
+\begin{columns}[c]
+\column{0.6\linewidth}
+\includegraphics[width=\linewidth]{final-training.png}
+\column{0.38\linewidth}
+\begin{enumerate}
+\item \textbf{Training}: feasible or not, cost, what moves it\\[8pt]
+\item \textbf{Inference}: dollars per million tokens\\[8pt]
+\item \textbf{Validation}: the public accuracy record
+\end{enumerate}
+\end{columns}
+\end{frame}
+
+% 5  AI use: tools
+\begin{frame}{Three kinds of AI tool, three different jobs}
+\partlabel{3. AI use}
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Tool & Used for & When \\
+\midrule
+\textbf{Claude Code} & Built the engine, API, web app and tests & Nov 5 alpha, Dec final \\
+\quad plan mode & A written plan I approved before any code & start of each session \\
+\quad subagents & Three modules in parallel; audits; reading papers & during the build \\
+Chat assistants & Idea, proposal, spec, background on the domain & October \\
+Cursor or Copilot & Reading the code and reviewing diffs & throughout \\
+\bottomrule
+\end{tabular}\\[14pt]
+\dimtext{No LLM runs in the product: it is a deterministic model}
+\end{frame}
+
+% 6  AI use: environment
+\begin{frame}{The environment makes a wrong change fail a check}
+\centering
+\begin{tikzpicture}[box/.style={draw=blue, very thick, rounded corners=4pt, minimum height=1.3cm, minimum width=3.3cm, align=center, fill=blue!8},
+                    arr/.style={-{Stealth[length=7pt]}, very thick, grey}, node distance=1.1cm]
+\node[box] (s) {Spec\\\dimtext{MODELING.md}};
+\node[box, right=of s, fill=blue!25] (a) {Coding agent\\\dimtext{Claude Code}};
+\node[box, right=of a] (g) {Gates\\\dimtext{make check, CI}};
+\draw[arr] (s) -- node[above, text=blue] {\small equations} (a);
+\draw[arr] (a) -- node[above, text=blue] {\small PR} (g);
+\draw[arr] (g.south) -- ++(0,-0.5) -| node[pos=0.25, below, text=red] {\small fails: fix and retry} (a.south);
+\node[below=1.5cm of a, text width=12cm, align=center] {\textbf{CLAUDE.md, three rules}: no I/O in the engine \textbullet{} units in every name \textbullet{} every PR adds a test};
+\end{tikzpicture}\\[8pt]
+\dimtext{One command: lint, strict types and 171 tests in 15 seconds. CI greps the engine for I/O.}
+\end{frame}
+
+% 7  Reflection: headline metric
+\begin{frame}{8 of 11 published runs land within $\pm$25\%}
+\partlabel{4. Reflection and learnings}
+\begin{columns}[c]
+\column{0.62\linewidth}
+\includegraphics[width=\linewidth]{validation.pdf}
+\column{0.36\linewidth}
+\small Target in October: \textbf{5 runs}\\[8pt]
+\onslide<2>{{\color{red}\textbf{Three misses, kept in the table}}\\[4pt]
+Llama 3.1 8B and 70B: the model card counts every training stage\\[4pt]
+DeepSeek-V3: expert-parallel communication is not modeled}
+\end{columns}
+\end{frame}
+
+% 8  Reflection: all metrics
+\begin{frame}{Four of seven October targets met}
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Target set in October & Result & \\
+\midrule
+Within $\pm$25\% on 5 published runs & 8 of 11 & {\color{blue}\textbf{Met}} \\
+Cost exact to the cent & Decimal arithmetic, tested & {\color{blue}\textbf{Met}} \\
+Search p95 under 1 second & 50 ms & {\color{blue}\textbf{Met}} \\
+85\% engine test coverage & 99.4\% & {\color{blue}\textbf{Met}} \\
+8 providers refreshed daily & 2 live, 7 flagged stale & {\color{red}\textbf{Missed}} \\
+Feasibility matches published configs & Not demonstrated & {\color{red}\textbf{Missed}} \\
+New user to a link in under 2 minutes & About 20 s, modelled & {\color{red}\textbf{Not user-tested}} \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+% 9  Reflection: AI most and least effective
+\begin{frame}{AI was best at equations to code, worst at facts and optimism}
+\begin{columns}[t]
+\column{0.47\linewidth}
+{\color{blue}\textbf{Most effective}}\\[6pt]
+\small A written equation became code, tests and an endpoint in one pass\\[6pt]
+\dimtext{Inference mode: spec section to deployed page with 14 tests in one sitting}
+\column{0.5\linewidth}
+{\color{red}\textbf{Least effective}}\\[6pt]
+\small Facts from memory: GPU specs, prices, published GPU-hours\\[6pt]
+Optimism: first constant predicted 45 to 55\% utilization; real runs imply 25 to 43\%
+\end{columns}
+\vspace{14pt}
+\onslide<2>{\centering\textbf{How I adapted}: golden tests against published runs \textbullet{} live price collectors \textbullet{} exact quotes from papers \textbullet{} an acceptance pass on the live site\par}
+\end{frame}
+
+% 10  Reflection: changes
+\begin{frame}{What changed since the proposal}
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Proposed in October & Built & Why \\
+\midrule
+Postgres & Nightly JSON file; scenario in the URL & nothing needed a database \\
+API on Fly.io & API on Vercel & one platform, stateless API \\
+8 price collectors & 2 collectors & only 2 have keyless public APIs \\
+Short links & Full URL & exact, with no storage \\
+\bottomrule
+\end{tabular}\\[12pt]
+\dimtext{Stretch goals that shipped: inference, mixture-of-experts, validation page, sensitivity}
+\end{frame}
+
+% 11  Reflection: roadmap
+\begin{frame}{What is next}
+\begin{enumerate}
+\item<1-> Price collectors for the other \textbf{seven providers}\\[8pt]
+\item<2-> \textbf{Expert-parallel} communication, to fix the DeepSeek-V3 miss\\[8pt]
+\item<3-> Validate \textbf{inference} against measured serving benchmarks\\[8pt]
+\item<4-> Time real users on the under-2-minute target
+\end{enumerate}
+\vspace{10pt}
+\centering{\color{blue}\textbf{computequote.vercel.app}} \textbullet{} \dimtext{github.com/YogeshSeeni/computequote}
+\end{frame}
+
+\end{document}

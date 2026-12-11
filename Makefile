@@ -1,4 +1,4 @@
-.PHONY: check lint type test api web report
+.PHONY: check lint type test api web report slides
 check: lint type test
 lint:
 	uv run ruff check . && uv run ruff format --check .
@@ -14,3 +14,6 @@ web:
 	cd web && pnpm dev
 report:
 	uv run python scripts/build_report.py
+slides:
+	PYTHONPATH=. uv run --with matplotlib python docs/slides/figures.py
+	cd docs/slides && tectonic -X compile slides.tex
