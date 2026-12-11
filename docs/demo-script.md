@@ -2,6 +2,8 @@
 
 Expo: Thursday December 10, 7:00 to 10:00 PM, CoDa B60. Room opens 6:30.
 
+**Slides:** <https://claude.ai/artifact/WDxgXr7y9hYvs4RzQGzmVq> (8 slides; slides 1–3 before the demo, slide 4 is the demo holding slide, 5–8 after).
+
 **Before you start:** open the three tabs below and run one estimate, so the API is warm.
 Dollar figures move with the nightly prices; GPU-hours, days and MFU do not.
 
@@ -45,13 +47,13 @@ The share URLs below work with either host.
 - Claude Code, plan mode first, subagents for independent modules.
 - The setup: `MODELING.md` is the contract (equations before code); `CLAUDE.md` has three rules
   (no I/O in the engine, units in every name, every PR adds a test); `make check` runs lint,
-  strict types, 165 tests and a coverage gate in about 15 seconds; CI greps the engine for I/O.
+  strict types, 171 tests and a coverage gate in about 15 seconds; CI greps the engine for I/O.
 - No LLM runs in the product.
 
 ## 4. Reflection and learnings (1 to 2 min)
 - **Against the October metrics:** accuracy met (8 of 11, target 5); search p95 50 ms (target
   1 s); coverage 99.4% (target 85%); cost exact to the cent. **Missed:** live prices for 2
-  providers, not 8; the under-2-minute usability test was [state your result].
+  providers, not 8; feasibility was not compared with published configs; the under-2-minute usability figure is a modelled 20 s, not a user test.
 - **AI most effective:** equation to code, tests and endpoint in one pass. **Least effective:**
   facts from memory (prices, GPU-hours) and optimism; golden tests against published numbers
   were what caught it.
