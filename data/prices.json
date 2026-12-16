@@ -1,11 +1,11 @@
 {
-  "collected_at": "2026-12-16T02:18:23+00:00",
+  "collected_at": "2026-12-16T17:12:04+00:00",
   "observations": [
     {
       "provider": "Vast.ai",
       "gpu_slug": "a100-sxm-80gb",
-      "price_usd_per_gpu_hour": "1.176",
-      "billing": "marketplace median of 29 verified offers",
+      "price_usd_per_gpu_hour": "1.189",
+      "billing": "marketplace median of 21 verified offers",
       "source_url": "https://vast.ai/pricing",
       "observed_date": "2026-12-16"
     },
@@ -36,8 +36,8 @@
     {
       "provider": "Vast.ai",
       "gpu_slug": "b200-sxm-180gb",
-      "price_usd_per_gpu_hour": "8.128",
-      "billing": "marketplace median of 19 verified offers",
+      "price_usd_per_gpu_hour": "7.909",
+      "billing": "marketplace median of 20 verified offers",
       "source_url": "https://vast.ai/pricing",
       "observed_date": "2026-12-16"
     },
@@ -60,8 +60,8 @@
     {
       "provider": "Vast.ai",
       "gpu_slug": "h100-sxm-80gb",
-      "price_usd_per_gpu_hour": "3.405",
-      "billing": "marketplace median of 16 verified offers",
+      "price_usd_per_gpu_hour": "3.401",
+      "billing": "marketplace median of 15 verified offers",
       "source_url": "https://vast.ai/pricing",
       "observed_date": "2026-12-16"
     },
@@ -85,7 +85,7 @@
       "provider": "Vast.ai",
       "gpu_slug": "h200-sxm-141gb",
       "price_usd_per_gpu_hour": "4.606",
-      "billing": "marketplace median of 15 verified offers",
+      "billing": "marketplace median of 11 verified offers",
       "source_url": "https://vast.ai/pricing",
       "observed_date": "2026-12-16"
     },
